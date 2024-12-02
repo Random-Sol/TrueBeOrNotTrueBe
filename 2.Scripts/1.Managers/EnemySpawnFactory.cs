@@ -27,7 +27,8 @@ public class EnemySpawnFactory : MonoBehaviour
         SpawnObjIndex = _Index;
         SpawnEnemys = new List<GameObject>();
         WayPointList = new List<Vector3>();
-        string charName = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Index, CharacterInfoTable.Index.PrefabName.ToString());
+        //string charName = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Index, CharacterInfoTable.Index.PrefabName.ToString());
+        string charName = Shared.SharedTableManager.MonsterInfo.Get(_Index).PrefabName;
         SpawnPrefab = Shared.ResPoolManager.GetCharPrefab(charName);
         CheckTime = 0;
         

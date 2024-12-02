@@ -7,12 +7,21 @@ using UnityEditor;
 public class TableManager
 {
     public TableCharacter Character = new TableCharacter();
-
+    public TableLevelUp LevelUp = new TableLevelUp();
+    public TableMonsterInfo MonsterInfo = new TableMonsterInfo();
+    public TableResEffect ResEffect = new TableResEffect();
+    public TableUIPrefab UIPrefab = new TableUIPrefab();
+    public TableStageInfo StageInfo = new TableStageInfo();
 
     public void Init()
     {
 #if UNITY_EDITOR
         Character.Init_CSV("Character", 1, 0);
+        LevelUp.Init_CSV("LevelUp", 1, 0);
+        MonsterInfo.Init_CSV("MonsterInfo", 1, 0);
+        ResEffect.Init_CSV("ResEffect", 1, 0);
+        UIPrefab.Init_CSV("UIPrefab", 1, 0);
+        StageInfo.Init_CSV("StageInfo", 1, 0);
 #else
         Character.Init_Binary("Character");
 #endif

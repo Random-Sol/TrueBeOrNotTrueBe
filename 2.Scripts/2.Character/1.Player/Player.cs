@@ -122,14 +122,20 @@ public class Player : CharacterBase
     public void InitSetData(string _Name, int _Level, List<Transform> _List, UIMiniInfoBox _InfoBox)
     {
 
-        TableBase tb = Shared.SharedGameTableManager.Get(TableName.LevelUPInfoTable);
-
-        int att = tb.ToI(_Level, LevelUpTable.Index.AttPow.ToString());
-        int def = tb.ToI(_Level, LevelUpTable.Index.DefPow.ToString());
-        NowHP = tb.ToI(_Level, LevelUpTable.Index.HP.ToString()); ;
-        PreXp = tb.ToI(_Level, LevelUpTable.Index.Exp.ToString());
-        NextXp = tb.ToI(_Level + 1, LevelUpTable.Index.Exp.ToString());
+        //TableBase tb = Shared.SharedGameTableManager.Get(TableName.LevelUPInfoTable);
+        //int att = tb.ToI(_Level, LevelUpTable.Index.AttPow.ToString());
+        //int def = tb.ToI(_Level, LevelUpTable.Index.DefPow.ToString());
+        //NowHP = tb.ToI(_Level, LevelUpTable.Index.HP.ToString()); ;
+        //PreXp = tb.ToI(_Level, LevelUpTable.Index.Exp.ToString());
+        //NextXp = tb.ToI(_Level + 1, LevelUpTable.Index.Exp.ToString());
         Level = _Level;
+
+        int att = Shared.SharedTableManager.LevelUp.Get(_Level).AttPow;
+        int def = Shared.SharedTableManager.LevelUp.Get(_Level).DefPow;
+        NowHP = Shared.SharedTableManager.LevelUp.Get(_Level).HP; ;
+        PreXp = Shared.SharedTableManager.LevelUp.Get(_Level).Exp;
+        NextXp = Shared.SharedTableManager.LevelUp.Get(_Level + 1).Exp;
+
         InitStart(_Name, att, def, NowHP);
         
         ActCam = Camera.main.GetComponent<ActionCamaraObj>();
@@ -153,14 +159,20 @@ public class Player : CharacterBase
 
     public void SetLevelUp(int _Level, UIMiniInfoBox _InfoBox)
     {
-        TableBase tb = Shared.SharedGameTableManager.Get(TableName.LevelUPInfoTable);
+        //TableBase tb = Shared.SharedGameTableManager.Get(TableName.LevelUPInfoTable);
 
-        int att = tb.ToI(_Level, LevelUpTable.Index.AttPow.ToString());
-        int def = tb.ToI(_Level, LevelUpTable.Index.DefPow.ToString());
-        NowHP = tb.ToI(_Level, LevelUpTable.Index.HP.ToString());
-        PreXp = tb.ToI(_Level, LevelUpTable.Index.Exp.ToString());
-        NextXp = tb.ToI(_Level + 1, LevelUpTable.Index.Exp.ToString());
+        //int att = tb.ToI(_Level, LevelUpTable.Index.AttPow.ToString());
+        //int def = tb.ToI(_Level, LevelUpTable.Index.DefPow.ToString());
+        //NowHP = tb.ToI(_Level, LevelUpTable.Index.HP.ToString());
+        //PreXp = tb.ToI(_Level, LevelUpTable.Index.Exp.ToString());
+        //NextXp = tb.ToI(_Level + 1, LevelUpTable.Index.Exp.ToString());
         Level = _Level;
+
+        int att = Shared.SharedTableManager.LevelUp.Get(_Level).AttPow;
+        int def = Shared.SharedTableManager.LevelUp.Get(_Level).DefPow;
+        NowHP = Shared.SharedTableManager.LevelUp.Get(_Level).HP; ;
+        PreXp = Shared.SharedTableManager.LevelUp.Get(_Level).Exp;
+        NextXp = Shared.SharedTableManager.LevelUp.Get(_Level + 1).Exp;
 
         InitStart(Name, att, def, NowHP);
 

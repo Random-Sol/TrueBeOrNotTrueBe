@@ -2,16 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-public class TableCharacter : TableDataBase
+public class TableMonsterInfo : TableDataBase
 {
     [Serializable]
     public class Info
     {
-        public int Idx;
-        public byte Type;
-        public string Prefabs;
-        public int StatIdx;
-        public int Ai;
+        public int Index;
+        public int MonNumber;
+        public string PrefabName;
+        public string CharName;
+        public string Personality;
+        public int Att;
+        public int Def;
+        public int HP;
+        public int Exp;
     }
 
     public Dictionary<int, Info> Dictionary = new Dictionary<int, Info>();
@@ -34,7 +38,7 @@ public class TableCharacter : TableDataBase
     //    Save_Binary(_Name, Dictionary);
     //}
 
-    public void Init_CSV(string _Name, int _Row, int _Col)
+    public void Init_CSV(string _Name, int _Row, int _Col) //row´Â °¡·ÎÁÙ ½ÃÀÛÁöÁ¡// colµµ ½ÃÀÛÁöÁ¡À» ¼³Àý
     {
         CSVReader reader = GetCSVReader(_Name);
 
@@ -45,7 +49,7 @@ public class TableCharacter : TableDataBase
             if (Read(reader, info, row, _Col) == false)
                 break;
 
-            Dictionary.Add(info.Idx, info); // ¿©±â¼­ ÁÖ½Å Å°¯“(idx°¡ 1ÀÌ¿©¼­ Áßº¹µÈ Å°°ªÀ¸·Î³ª¿Í¼­ ¿À·ù°¡ ³ª¿Ô¾ú´Ù. ÁÖ½Å ÆÄÀÏÀÎµ¥ ¿Ö...?)
+            Dictionary.Add(info.Index, info); // ¿©±â¼­ ÁÖ½Å Å°¯“(idx°¡ 1ÀÌ¿©¼­ Áßº¹µÈ Å°°ªÀ¸·Î³ª¿Í¼­ ¿À·ù°¡ ³ª¿Ô¾ú´Ù. ÁÖ½Å ÆÄÀÏÀÎµ¥ ¿Ö...?)
         }
     }
 
@@ -54,11 +58,15 @@ public class TableCharacter : TableDataBase
         if (_Reader.reset_row(_Row, _Col) == false)
             return false;
 
-        _Reader.get(_Row, ref _Info.Idx);
-        _Reader.get(_Row, ref _Info.Type);
-        _Reader.get(_Row, ref _Info.Prefabs);
-        _Reader.get(_Row, ref _Info.StatIdx);
-        _Reader.get(_Row, ref _Info.Ai);
+        _Reader.get(_Row, ref _Info.Index);
+        _Reader.get(_Row, ref _Info.MonNumber);
+        _Reader.get(_Row, ref _Info.PrefabName);
+        _Reader.get(_Row, ref _Info.CharName);
+        _Reader.get(_Row, ref _Info.Personality);
+        _Reader.get(_Row, ref _Info.Att);
+        _Reader.get(_Row, ref _Info.Def);
+        _Reader.get(_Row, ref _Info.HP);
+        _Reader.get(_Row, ref _Info.Exp);
 
         return true;
     }

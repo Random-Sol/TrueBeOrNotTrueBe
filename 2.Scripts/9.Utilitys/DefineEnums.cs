@@ -151,8 +151,7 @@ namespace DefineEnums
 
     public enum eCHARACTER
     {
-        eCHARACTER_PLATER,
-        eCHARACTER_MYPLATER,
+        eCHARACTER_PLATER               = 1,
         eCHARACTER_MONSTER,
         eCHARACTER_BOSSMONSTER,
         eCHARACTER_END

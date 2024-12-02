@@ -33,6 +33,7 @@ public class AIPlayer : AIBase
     {
         PlayerObj = GetComponent<Player>();
         AniController = GetComponentInChildren<Animator>();
+        //NavAgent = GetComponentInChildren<NavMeshAgent>();
         Shared.SharedUIManager.IsPaused = true;
         PlayerObj.IsDead = false;
         NowBulletCount = MaxBulletCount;
@@ -227,8 +228,8 @@ public class AIPlayer : AIBase
             }
             yield return deltaTime;
         }
-
     }
+
     bool CastFireTouch(Vector3 _TouchPos)
     {
         RaycastHit rHit;

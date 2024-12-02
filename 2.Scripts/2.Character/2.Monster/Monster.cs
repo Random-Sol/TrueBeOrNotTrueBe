@@ -101,21 +101,23 @@ public class Monster : CharacterBase
     public void InitSetData(int _Charindex, int _StartIdx, List<Vector3> _Points, eROAMMINGTYPE _Type)
     {
         AIMonsterObj = GetComponent<AIMonster>();
-        string name = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Charindex, CharacterInfoTable.Index.CharName.ToString());  // 테이블에서 이름을 가져오는것
-
-        int att = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Att.ToString());
-
-        int def = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Def.ToString());
-
-        int hp = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.HP.ToString());
+        //string name = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Charindex, CharacterInfoTable.Index.CharName.ToString());  // 테이블에서 이름을 가져오는것
+        //int att = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Att.ToString());
+        //int def = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Def.ToString());
+        //int hp = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.HP.ToString());
         
+        string name = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).CharName;  // 테이블에서 이름을 가져오는것
+        int att = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Att;
+        int def = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Def;
+        int hp = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).HP;
+
         InitStart(name, att, def, hp);
         NowHP = hp;
 
-        GiveXp = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Exp.ToString());
+        GiveXp = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Exp;
 
         RoammingList = _Points;
-        string personality = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Charindex, CharacterInfoTable.Index.Personality.ToString()); //테이블에서 타입을 가져오는것
+        string personality = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Personality; //테이블에서 타입을 가져오는것
 
         MyRoamType = _Type;
         WaitSelectRate = GetPerType(personality);

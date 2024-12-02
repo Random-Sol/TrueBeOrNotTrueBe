@@ -42,10 +42,6 @@ public class IngameManager : MonoBehaviour
     {
         if (Shared.IngameManager == null)
             Shared.IngameManager = this;
-        // 임시
-        Shared.TableManager = new TableManager(); ///////////
-
-        //
     }
     
     void Start() // 
@@ -118,8 +114,9 @@ public class IngameManager : MonoBehaviour
 
     void SettingStageProg(int _Index)
     {
-        TableBase tBase = Shared.SharedGameTableManager.Get(TableName.StageInfoTalbe);
-        int spawnEndmyIndex = tBase.ToI(_Index, StageInfoTalbe.Index.CharInfoIndex.ToString());
+        //TableBase tBase = Shared.SharedGameTableManager.Get(TableName.StageInfoTalbe);
+        //int spawnEndmyIndex = tBase.ToI(_Index, StageInfoTalbe.Index.CharInfoIndex.ToString());
+        int spawnEndmyIndex = Shared.SharedTableManager.MonsterInfo.Get(_Index).Index;
 
         SpawnFactoryList = GameObject.FindObjectsOfType<EnemySpawnFactory>(); // 복수형으로 받아올 수 있다.
         for (int n = 0; n < SpawnFactoryList.Length; n++)
@@ -127,11 +124,16 @@ public class IngameManager : MonoBehaviour
             SpawnFactoryList[n].InitSet(spawnEndmyIndex);
         }
 
-        ProgType = (eGAMEPROGTYPE)System.Enum.Parse(typeof(eGAMEPROGTYPE), tBase.ToS(_Index, StageInfoTalbe.Index.progType.ToString())); // 이름을가지고 Enum을 받아올수 있는 방법
-        Param1 = tBase.ToI(_Index, StageInfoTalbe.Index.Phase1Coundition.ToString());
-        Param2 = tBase.ToI(_Index, StageInfoTalbe.Index.Phase2Coundition.ToString());
-        StageName = tBase.ToS(_Index, StageInfoTalbe.Index.StageName.ToString());
+        //ProgType = (eGAMEPROGTYPE)System.Enum.Parse(typeof(eGAMEPROGTYPE), tBase.ToS(_Index, StageInfoTalbe.Index.progType.ToString())); // 이름을가지고 Enum을 받아올수 있는 방법
+        //Param1 = tBase.ToI(_Index, StageInfoTalbe.Index.Phase1Coundition.ToString());
+        //Param2 = tBase.ToI(_Index, StageInfoTalbe.Index.Phase2Coundition.ToString());
+        //StageName = tBase.ToS(_Index, StageInfoTalbe.Index.StageName.ToString());
 
+        ProgType = (eGAMEPROGTYPE)System.Enum.Parse(typeof(eGAMEPROGTYPE), Shared.SharedTableManager.StageInfo.Get(_Index).ProgType); // 이름을가지고 Enum을 받아올수 있는 방법
+        Param1 = Shared.SharedTableManager.StageInfo.Get(_Index).Phase1Coundition;
+        Param2 = Shared.SharedTableManager.StageInfo.Get(_Index).Phase2Coundition;
+        StageName = Shared.SharedTableManager.StageInfo.Get(_Index).StageName;
+        
     }
 
     // public
@@ -168,13 +170,7 @@ public class IngameManager : MonoBehaviour
         UiTimer = Shared.UIManager.Get<UITimerBox>(InGameUIName.TimerBox);
 
 
-        
-        Shared.SharedTableManager.Init();
-        Debug.Log(Shared.SharedTableManager.Character.Get(1).Idx);
-        Debug.Log(Shared.SharedTableManager.Character.Get(1).Type);
-        Debug.Log(Shared.SharedTableManager.Character.Get(1).Prefabs);
-
-        //
+        // 테스트
         //MapExamineCamera(); 카메라무빙하는거
         PlayGame(); // 테스트때문에 바로 플레이
 
