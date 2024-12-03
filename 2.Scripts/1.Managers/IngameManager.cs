@@ -22,7 +22,6 @@ public class IngameManager : MonoBehaviour
     Player Player;
     AIPlayer AIPlayer;
     ActionCamaraObj ActionCamera;
-    List<Transform> BetweenPhaseMovePointList;
 
     // UI
     UIStateMessageBox UiStateMsgBox;
@@ -140,6 +139,7 @@ public class IngameManager : MonoBehaviour
     public void InitializeGame(int _StageNum)
     {
         NowGameState = eINGAMESTATE.eINGAMESTATE_INITIALIZE;
+        PlayerFactroy playerFactroy = new PlayerFactroy();
 
         PlayTime = 0;
         NowPhaseNumber = 1;
@@ -147,22 +147,19 @@ public class IngameManager : MonoBehaviour
         
         SettingStageProg(_StageNum);
 
-        BetweenPhaseMovePointList = new List<Transform>();
-        GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
-        GameObject go = GameObject.FindGameObjectWithTag("PlayerStart");
+        playerFactroy.CreateObj("");
+        Player = playerFactroy.PlayerObj;
+        AIPlayer = playerFactroy.AIPlayerObj;
 
-        for (int n = 0; n < go.transform.childCount; n++)
-        {
-            BetweenPhaseMovePointList.Add(go.transform.GetChild(n));
-        }
-
-        go = Instantiate(prefab, go.transform.position, go.transform.rotation);
-        Player = go.GetComponent<Player>();
-        AIPlayer = go.GetComponent<AIPlayer>();
+        //GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
+        //GameObject go = GameObject.FindGameObjectWithTag("PlayerStart");
+        //go = Instantiate(prefab, go.transform.position, go.transform.rotation);
+        //Player = go.GetComponent<Player>();
+        //AIPlayer = go.GetComponent<AIPlayer>();
 
 
         ActionCamera = Camera.main.GetComponent<ActionCamaraObj>();
-        go = GameObject.FindGameObjectWithTag("CameraPositionList");
+        GameObject go = GameObject.FindGameObjectWithTag("CameraPositionList");
 
         UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
         ActionCamera.SetPositions(go.transform);
@@ -210,7 +207,7 @@ public class IngameManager : MonoBehaviour
         NowGameState = eINGAMESTATE.eINGAMESTATE_PLAY;
         //
         UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
-        Player.InitSetData("ȫ�浿", 1, BetweenPhaseMovePointList, box);
+        Player.InitSetData("ȫ�浿", 1, box);
         //
 
         UiStateMsgBox.Close();

@@ -1,27 +1,30 @@
 using DefineEnums;
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditorInternal.Profiling.Memory.Experimental.FileFormat;
 using UnityEngine;
 
-public class Factory : MonoBehaviour
+public abstract class Factory
 {
-    public CharacterBase FactoryP(eCHARACTER _Type)
-    {
-        CharacterBase character = null;
+    protected eGAMEOBJECTTYPE gameObjectType;
 
+
+
+    public virtual eGAMEOBJECTTYPE FactoryType(eGAMEOBJECTTYPE _Type)
+    {
         switch (_Type)
         {
-            case eCHARACTER.eCHARACTER_PLATER:
-                character = new Player();
+            case eGAMEOBJECTTYPE.eGAMEOBJECTTYPE_PLATER:
                 break;
-            case eCHARACTER.eCHARACTER_MONSTER:
-                character = new Monster();
+            case eGAMEOBJECTTYPE.eGAMEOBJECTTYPE_MONSTER:
                 break;
-          
-        }
 
-        return character;
+        }
+        return _Type;
     }
+
+
 }
 // 팩토리 패턴 나중에 몹의 종류를 늘릴때 사용해보기로 하는중
 // 일정규칙에의해 작동되는 패턴들은 상속구조로 사용되야 사용한다.

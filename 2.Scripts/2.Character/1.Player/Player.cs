@@ -30,7 +30,6 @@ public class Player : CharacterBase
 
     eANITYPECHAR NowAniType;
     UIMiniInfoBox UiMiniInfoBox;
-    List<Transform> MovementPointList;
     UIPaused UIPaused;
     ActionCamaraObj ActCam;
 
@@ -119,7 +118,7 @@ public class Player : CharacterBase
         }
     }
 
-    public void InitSetData(string _Name, int _Level, List<Transform> _List, UIMiniInfoBox _InfoBox)
+    public void InitSetData(string _Name, int _Level, UIMiniInfoBox _InfoBox)
     {
 
         //TableBase tb = Shared.SharedGameTableManager.Get(TableName.LevelUPInfoTable);
@@ -151,7 +150,6 @@ public class Player : CharacterBase
 
         //Shared.SharedUIManager.IsPaused = false;
 
-        MovementPointList = _List;
 
 
     }

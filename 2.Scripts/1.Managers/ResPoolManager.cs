@@ -46,7 +46,6 @@ public class ResPoolManager : MonoBehaviour
             // ¿Ã∆Â∆Æ 2
             Dictionary<string, GameObject> effPrefab = new Dictionary<string, GameObject>();
             int indexCount = Shared.SharedTableManager.ResEffect.Dictionary.Count;
-            Debug.Log(indexCount);
             for (int n = 1; n < indexCount + 1; n++)
             {
                 string effectName = Shared.SharedTableManager.ResEffect.Get(n).ResName;
@@ -96,27 +95,27 @@ public class ResPoolManager : MonoBehaviour
             PrefabPool.Add(RecPrefabType.Character, charPrefab);
 
             // UI
-            Dictionary<string, GameObject> uiPrefab = new Dictionary<string, GameObject>();
-            List<string>indexList = Shared.SharedGameTableManager.Get(TableName.UIPrefabTable).GetIndexList();
-            for (int n = 0; n < indexList.Count; n++)
-            {
-                TableBase table = Shared.SharedGameTableManager.Get(TableName.UIPrefabTable);
-                string uiName = table.ToS(indexList[n], UIPrefabTable.Index.PrefabName.ToString());
-                GameObject ui = Resources.Load("UIs/" + uiName) as GameObject;
-                uiPrefab.Add(uiName, ui);
-            }
-            PrefabPool.Add(RecPrefabType.UI, uiPrefab);
+            //Dictionary<string, GameObject> uiPrefab = new Dictionary<string, GameObject>();
+            //List<string>indexList = Shared.SharedGameTableManager.Get(TableName.UIPrefabTable).GetIndexList();
+            //for (int n = 0; n < indexList.Count; n++)
+            //{
+            //    TableBase table = Shared.SharedGameTableManager.Get(TableName.UIPrefabTable);
+            //    string uiName = table.ToS(indexList[n], UIPrefabTable.Index.PrefabName.ToString());
+            //    GameObject ui = Resources.Load("UIs/" + uiName) as GameObject;
+            //    uiPrefab.Add(uiName, ui);
+            //}
+            
 
             // UI2
-            Dictionary<string, GameObject> uiPrefab2 = new Dictionary<string, GameObject>();
+            Dictionary<string, GameObject> uiPrefab = new Dictionary<string, GameObject>();
             indexCount = Shared.SharedTableManager.UIPrefab.Dictionary.Count;
             for (int n = 1; n < indexCount + 1; n++)
             {
                 string uiName = Shared.SharedTableManager.UIPrefab.Get(n).PrefabName;
                 GameObject ui = Resources.Load("UIs/" + uiName) as GameObject;
-                uiPrefab2.Add(uiName, ui);
+                uiPrefab.Add(uiName, ui);
             }
-
+            PrefabPool.Add(RecPrefabType.UI, uiPrefab);
 
             // Sound 
             BgmClips = new Dictionary<eBGMCLIPNAME, AudioClip>();

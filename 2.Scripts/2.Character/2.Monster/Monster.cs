@@ -139,7 +139,7 @@ public class Monster : CharacterBase
             ZoneList.Add(zone);
         }
 
-        UiMiniStatWnd.InitData(Name);
+        UiMiniStatWnd.InitData(name);
         UiMiniStatWnd.WindowVisible(false);
     }
 

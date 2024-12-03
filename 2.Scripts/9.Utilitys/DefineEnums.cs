@@ -4,7 +4,16 @@ using UnityEngine;
 
 namespace DefineEnums
 {
-    
+    public enum ePLAYERTYPE
+    {
+        ePLAYERTYPE_GUNNER          = 1,
+    }
+
+    public enum eMONSTERTYPE
+    {
+        eMONSTERTYPE_ZOMBIE1        = 1,
+    }
+
     public enum eANITYPECHAR
     {
         eANITYPECHAR_IDLE,
@@ -28,7 +37,14 @@ namespace DefineEnums
         ePERSONALITYTYPE_ORDINARY = 55,
         ePERSONALITYTYPE_RELAXED = 75,
         ePERSONALITYTYPE_LAZY = 90,
-    }   
+    }
+
+    public enum eGAMEOBJECTTYPE
+    {
+        eGAMEOBJECTTYPE_PLATER,
+        eGAMEOBJECTTYPE_MONSTER,
+
+    }
 
     public enum eROAMMINGTYPE
     {
