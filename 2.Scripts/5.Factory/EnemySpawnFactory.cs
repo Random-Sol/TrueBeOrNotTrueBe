@@ -17,7 +17,7 @@ public class EnemySpawnFactory : MonoBehaviour
     GameObject SpawnPrefab;
     List<GameObject> SpawnEnemys;
     List<Vector3> WayPointList;
-    List<GameObject> EnemyManager; // 바꿀려고시도중에나온
+    
     MonsterFactroy monsterFactroy;
 
     string CharName;
@@ -100,7 +100,7 @@ public class EnemySpawnFactory : MonoBehaviour
                         //int Startindex = StartingPoint();
                         //GameObject go = Instantiate(SpawnPrefab, WayPointList[Startindex], transform.rotation);
                         //Monster obj = go.GetComponent<Monster>();
-                        GameObject go = monsterFactroy.CreateObj("");
+                        GameObject go = monsterFactroy.CreateObj(1, "");
                         Monster obj = monsterFactroy.MonsterObj;
                         SpawnEnemys.Add(go);
                         //GameObject go = GetObject(CharName);
@@ -116,65 +116,6 @@ public class EnemySpawnFactory : MonoBehaviour
                 }
             }
         }
-    }
-    public void SetObject(GameObject _Obj, int _Count, int _Index)
-    {
-        for (int i = 0; i < _Count; i++)
-        {
-            int Startindex = StartingPoint();
-            GameObject obj = Instantiate(_Obj, WayPointList[Startindex], transform.rotation);
-            obj.transform.name = Shared.SharedTableManager.MonsterInfo.Get(_Index).PrefabName;      // 이름을 정한다
-            obj.SetActive(false);                                                                   // 객체를 비활성화
-            EnemyManager.Add(obj);
-            Debug.Log(obj);
-
-            Monster Monsterobj = obj.GetComponent<Monster>();
-            Monsterobj.InitSetData(SpawnObjIndex, Startindex, WayPointList, RoammingType);          // 리스트에 저장
-        }
-    }
-
-    public GameObject GetObject(string _Name)
-    {
-        if (EnemyManager == null)
-        { 
-            return null;
-        }
-        int Count = EnemyManager.Count;
-        for (int i = 0; i < Count; i++)
-        {
-            if (_Name != EnemyManager[i].name) // 이름이 같지 않으면
-            {
-                continue;
-            }
-            GameObject Obj = EnemyManager[i];
-
-            if (Obj.activeSelf == true) // 활성화가 되어있다면
-            {
-                if (i == Count - 1) // 리스트의 마지막까지 돌았지만 모든 객체가 사용중이라면
-                {
-                    SetObject(Obj, 1, SpawnObjIndex); // 총알을 새롭게 생성
-                    return EnemyManager[i + 1];
-                }
-                continue;
-            }
-            return EnemyManager[i];
-        }
-        return null;
-    }
-
-    public void MemoryDelete() // 메모리 삭제.
-    {
-        if (EnemyManager == null)
-            return;
-
-        int Count = EnemyManager.Count;
-
-        for (int i = 0; i < Count; i++)
-        {
-            GameObject obj = EnemyManager[i];
-            GameObject.Destroy(obj);
-        }
-        EnemyManager = null;
     }
 
     public void DestroySpawnObj()

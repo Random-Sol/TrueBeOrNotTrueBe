@@ -9,9 +9,9 @@ public class PlayerFactroy : ObjFatory
     public AIPlayer AIPlayerObj;
     public GameObject PlayerGameObj;
 
-    public override GameObject CreateObj(string _Type)
+    public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1)
     {
-        ePLAYERTYPE type = ePLAYERTYPE.ePLAYERTYPE_GUNNER;
+        ePLAYERTYPE type = (ePLAYERTYPE)_CharIndex;
         switch (type)
         {
             case ePLAYERTYPE.ePLAYERTYPE_GUNNER:

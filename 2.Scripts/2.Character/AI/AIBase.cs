@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 
-public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티에서 사용한다.
+public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티에서 사용한다. // 유한상태기계FSM 상태패턴?
 {
     // 제어정보
     //protected float WalkSpeed;

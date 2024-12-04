@@ -106,7 +106,8 @@ public class Monster : CharacterBase
         //int def = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Def.ToString());
         //int hp = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.HP.ToString());
         
-        string name = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).CharName;  // 테이블에서 이름을 가져오는것
+        string name = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).CharName;  // 테이블에서 이름을 가져오는것 // 갑자기 한글이름이 깨진다 왜지? 폰트 다시만들어써도 안됨.
+        
         int att = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Att;
         int def = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Def;
         int hp = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).HP;
@@ -139,7 +140,7 @@ public class Monster : CharacterBase
             ZoneList.Add(zone);
         }
 
-        UiMiniStatWnd.InitData(name);
+        UiMiniStatWnd.InitData(Name);
         UiMiniStatWnd.WindowVisible(false);
     }
 
