@@ -5,14 +5,13 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 
-public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티에서 사용한다. // 유한상태기계FSM 상태패턴?
+public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티에서 사용한다. // 유한상태기계FSM 상태패턴
 {
     // 제어정보
     //protected float WalkSpeed;
     //protected float RunSpeed;
     
     // 참조정보
-    protected CharacterBase Character;  // 객체를 선언해야하는데 나는 player랑 몬스터로 나뉘어져있다.
     protected Player PlayerObj;
     protected Monster MonsterObj;
     protected Animator AniController;
@@ -20,15 +19,8 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
 
     protected eANITYPECHAR NowAniType = eANITYPECHAR.eANITYPECHAR_IDLE;
 
-    public void Init(Player _PlayerObj)
-    {
-        PlayerObj = _PlayerObj;
-    }
+    public abstract void Init();
 
-    public void Init(Monster _MonsterObj)
-    {
-        MonsterObj = _MonsterObj;
-    }
 
     public virtual void ChangeAniStateFromType(eANITYPECHAR _Type)
     {
@@ -37,6 +29,8 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
             case eANITYPECHAR.eANITYPECHAR_IDLE:
                 break;
             case eANITYPECHAR.eANITYPECHAR_WALK:
+                break;
+            case eANITYPECHAR.eANITYPECHAR_RUN:
                 break;
             case eANITYPECHAR.eANITYPECHAR_ATTACK:
                 break;
@@ -93,6 +87,7 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
     {
         NowAniType = eANITYPECHAR.eANITYPECHAR_RELOAD;
     }
+
     protected virtual void Death()
     {
         NowAniType = eANITYPECHAR.eANITYPECHAR_DEATH;

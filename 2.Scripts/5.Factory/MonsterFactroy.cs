@@ -19,10 +19,21 @@ public class MonsterFactroy : ObjFatory
         switch (type)
         {
             case eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1:
-                GameObject prefab = Shared.ResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get((int)eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1).PrefabName);
+                GameObject prefab = Shared.ResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
 
                 Startindex = StartingPoint();
                 MonsterGameObj = Object.Instantiate(prefab, WayPointList[Startindex], Quaternion.identity);
+
+                MonsterObj = MonsterGameObj.GetComponent<Monster>();
+                break;
+            case eMONSTERTYPE.eMONSTERTYPE_MUTANT:
+                prefab = Shared.ResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
+                
+                
+                Startindex = StartingPoint();
+                Debug.Log(prefab);
+                MonsterGameObj = Object.Instantiate(prefab, WayPointList[Startindex], Quaternion.identity);
+                Debug.Log(MonsterGameObj);
 
                 MonsterObj = MonsterGameObj.GetComponent<Monster>();
                 break;

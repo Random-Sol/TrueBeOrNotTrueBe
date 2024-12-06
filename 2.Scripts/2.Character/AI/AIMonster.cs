@@ -30,26 +30,29 @@ public class AIMonster : AIBase
 
     void Awake()
     {
+        Init();
+    }
+
+    void Update() 
+    {
+        UpdateAI();
+    }
+
+    public override void Init()
+    {
         TargetPlayer = Shared.SharedIngameManager.PlayerObj.transform;
         MonsterObj = GetComponent<Monster>();
         AniController = GetComponentInChildren<Animator>();
         NavAgent = GetComponentInChildren<NavMeshAgent>();
     }
 
-    void Update() //fsm이 아닌다 유한상태기계인데 상태가 없다.
-    {
-        UpdateAI();
-    }
-
-
-    public void SetPosition(Vector3 _Pos)
+    public virtual void SetPosition(Vector3 _Pos)
     {
         NavAgent.SetDestination(_Pos);
-        //SetSpeedScale(_speedScale);
         ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
     }
 
-    public void Hitting(eHITPOSTYPE _Hitpos, int _Damage, Transform _Target)
+    public virtual void Hitting(eHITPOSTYPE _Hitpos, int _Damage, Transform _Target)
     {
         int finalDam = _Damage;
         if (TargetPlayer == null)
@@ -58,9 +61,7 @@ public class AIMonster : AIBase
         }
         if (_Hitpos == eHITPOSTYPE.HITPOSTYPE_HEAD)
         {
-            // 원샷에 해당하는 내용
             finalDam += DefineUtility._criticalMagnificaiton;
-            TargetPlayer.GetComponent<Player>().TakeXp(MonsterObj.GiveXp);
         }
         MonsterObj.CharNowHP -= ((finalDam -= MonsterObj.FinishedDamage) < 0) ? 1 : finalDam;
 
@@ -94,12 +95,12 @@ public class AIMonster : AIBase
     }
 
 
-    public void StartAttack(int _Id)
+    public virtual void StartAttack(int _Id)
     {
         MonsterObj.ZoneList[_Id].ZoneOnOff(true);
     }
 
-    public void EndAttack(int _Id)
+    public virtual void EndAttack(int _Id)
     {
         MonsterObj.ZoneList[_Id].ZoneOnOff(false);
         if (Vector3.Distance(TargetPlayer.position, transform.position) <= AttackDistance)
@@ -115,7 +116,7 @@ public class AIMonster : AIBase
         
     }
 
-    Vector3 GetNextPosition()  // 여기서 로밍포인트를 해야한다.
+    public virtual Vector3 GetNextPosition()  // 여기서 로밍포인트를 해야한다.
     {
         int index = -1;
         switch (MonsterObj.MyRoamType)

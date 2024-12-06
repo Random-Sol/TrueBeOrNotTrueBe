@@ -100,7 +100,7 @@ public class EnemySpawnFactory : MonoBehaviour
                         //int Startindex = StartingPoint();
                         //GameObject go = Instantiate(SpawnPrefab, WayPointList[Startindex], transform.rotation);
                         //Monster obj = go.GetComponent<Monster>();
-                        GameObject go = monsterFactroy.CreateObj(1, "");
+                        GameObject go = monsterFactroy.CreateObj(2, "");
                         Monster obj = monsterFactroy.MonsterObj;
                         SpawnEnemys.Add(go);
                         //GameObject go = GetObject(CharName);

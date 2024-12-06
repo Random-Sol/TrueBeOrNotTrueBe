@@ -13,11 +13,14 @@ public class AIPlayer : AIBase
     [Header("제어 정보")]
     [SerializeField] float WalkSpeed = 2f;
     [SerializeField] float RunSpeed = 4.5f;
+    [SerializeField] float JumpHeight = 3.0f;
 
+    Rigidbody PlayerRD;
     float RotY = 60;
     float AttactDistance = 100;
-    bool IsWalk;
+    float CurrentSpeed = 1f;
     bool IsRun;
+    bool IsJumping;
 
     //참조정보
     UIMiniInfoBox UiMiniInfoBox;
@@ -31,19 +34,10 @@ public class AIPlayer : AIBase
 
     void Awake()
     {
-        PlayerObj = GetComponent<Player>();
-        AniController = GetComponentInChildren<Animator>();
-        //NavAgent = GetComponentInChildren<NavMeshAgent>();
-        Shared.SharedUIManager.IsPaused = true;
-        PlayerObj.IsDead = false;
-        NowBulletCount = MaxBulletCount;
-        UiMiniInfoBox = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
+        Init();
     }
 
-    public void InitAI()
-    {
-
-    }
+    
 
 
     void Update()
@@ -61,7 +55,9 @@ public class AIPlayer : AIBase
         Shootting();
         
         float CameraY = Input.GetAxisRaw("Horizontal");
-        transform.Rotate(0, RotY * CameraY * Time.deltaTime, 0); 
+        transform.Rotate(0, RotY * CameraY * Time.deltaTime, 0);
+
+        Jump();
 
         UpdateAI();
     }
@@ -77,26 +73,62 @@ public class AIPlayer : AIBase
         {
             return;
         }
+
+        
         Move();
     }
 
     void Move()
     {
-        Vector2 moveInput = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")); // 이동 방향키 입력값 (수평 방향, 수직 방향)
-        IsWalk = (moveInput.magnitude != 0); // 이동 방향키 입력 판정 (0보다 크면 입력 발생)
-        IsRun = Input.GetKey(KeyCode.LeftShift);
-        AniController.SetBool("IsRun", IsRun);
-        AniController.SetBool("IsWalk", IsWalk); // 애니메이션 세팅
-        if (IsWalk && IsRun)
+        //Vector2 moveInput = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")); // 이동 방향키 입력값 (수평 방향, 수직 방향)
+        //IsWalk = (moveInput.magnitude != 0); // 이동 방향키 입력 판정 (0보다 크면 입력 발생)
+        if (Input.GetKey(KeyCode.LeftShift))
         {
-            float mz = Input.GetAxisRaw("Vertical");
-            transform.Translate(Vector3.forward * mz * RunSpeed * Time.deltaTime);
+            IsRun = true;
         }
-        else if (IsWalk)
+        else
         {
-            float mz = Input.GetAxisRaw("Vertical");
-            transform.Translate(Vector3.forward * mz * WalkSpeed * Time.deltaTime);
+            IsRun = false;
         }
+
+        AniController.SetBool("IsRun", IsRun); // 애니메이션 세팅
+
+        CurrentSpeed = IsRun ? RunSpeed : WalkSpeed;
+
+        float mz = Input.GetAxisRaw("Vertical");
+        transform.Translate(Vector3.forward * mz * CurrentSpeed * Time.deltaTime);
+    }
+
+    void Jump()
+    {
+        if (Input.GetButtonDown("Jump"))
+        {
+            if (!IsJumping)
+            {
+                IsJumping = true;
+                PlayerRD.velocity = new Vector3(PlayerRD.velocity.x, JumpHeight, PlayerRD.velocity.z);
+                AniController.SetTrigger("IsJump");
+            }
+            else
+            {
+                return;
+            }
+        }
+
+        
+
+    }
+
+    public override void Init()
+    {
+        PlayerObj = GetComponent<Player>();
+        AniController = GetComponentInChildren<Animator>();
+        PlayerRD = GetComponentInChildren<Rigidbody>();
+        UiMiniInfoBox = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
+        NowBulletCount = MaxBulletCount;
+        Shared.SharedUIManager.IsPaused = true;
+        PlayerObj.IsDead = false;
+        IsJumping = false;
     }
 
     public override void ChangeAniStateFromType(eANITYPECHAR _Type)
@@ -129,13 +161,24 @@ public class AIPlayer : AIBase
         }
         else if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
         {
-            if (WalkSpeed < 3)
+            if (CurrentSpeed < 3)
             {
                 ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
             }
             else
             {
                 ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
+            }
+        }
+        else if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (!IsJumping)
+            {
+                AniController.SetTrigger("IsJump");
+            }
+            else
+            {
+                return;
             }
         }
     }
@@ -146,10 +189,24 @@ public class AIPlayer : AIBase
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
         }
+        else if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
+        {
+            if (CurrentSpeed > 3)
+            {
+                ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
+            }
+        }
     }
     protected override void Run()
     {
         base.Run();
+        if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
+        {
+            if (CurrentSpeed < 3)
+            {
+                ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
+            }
+        }
     }
 
     protected override void Attack()
@@ -178,10 +235,15 @@ public class AIPlayer : AIBase
 
     protected override void Reload()
     {
-        base .Reload();
-
+        if (IsReload)
+        {
+            base.Reload();
+        }
+        else
+        {
+            base.Idle();
+        }
     }
-
 
     void Shootting()
     {
@@ -213,7 +275,6 @@ public class AIPlayer : AIBase
 
     IEnumerator Reloadding()
     {
-        WaitForSeconds deltaTime = new WaitForSeconds(Time.deltaTime);
         while (IsReload)
         {
             PassReloadTime += Time.deltaTime;
@@ -221,12 +282,13 @@ public class AIPlayer : AIBase
             {
                 PassReloadTime = 0;
                 UiMiniInfoBox.SetAttackGauge(++NowBulletCount);
-                if (NowBulletCount == MaxBulletCount)
+                if (NowBulletCount >= MaxBulletCount)
                 {
+
                     IsReload = false;
                 }
             }
-            yield return deltaTime;
+            yield return null;
         }
     }
 
@@ -294,10 +356,17 @@ public class AIPlayer : AIBase
         if (_Other.CompareTag("DamageZone"))
         {
             PlayerObj.ActionCamaraObject.StartHitShake(1);
-            Debug.Log("맞았음");
             DamageDetectZone enemy = _Other.GetComponent<DamageDetectZone>();
             Hitting(enemy._finishedDamage);
         }
 
+    }
+
+    private void OnCollisionEnter(Collision _Other) // 점프
+    {
+        if (_Other.gameObject.layer == LayerMask.NameToLayer("Map"))
+        {
+            IsJumping = false;
+        }
     }
 }

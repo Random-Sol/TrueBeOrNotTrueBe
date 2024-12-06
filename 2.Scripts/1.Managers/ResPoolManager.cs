@@ -74,11 +74,10 @@ public class ResPoolManager : MonoBehaviour
             //    charPrefab.Add(charName, charac); // 테이블에 빈칸 하나 있어서 오류 잡는데 30분걸림 테이블 확인해야함
             //}
             
-
             // 케릭터2
             Dictionary<string, GameObject> charPrefab = new Dictionary<string, GameObject>();
             indexCount = Shared.SharedTableManager.MonsterInfo.Dictionary.Count;
-            bool isLoad = false; // 한정자 넣어줘야됨 바꾸고
+            bool isLoad = false;
             for (int n = 1; n < indexCount + 1; n++)
             {
                 GameObject charac = null;
@@ -86,7 +85,7 @@ public class ResPoolManager : MonoBehaviour
                 {
                     charac = Resources.Load("Characters/PlayerObj") as GameObject;
                     charPrefab.Add("Player", charac);
-                    isLoad = false;
+                    isLoad = true;
                 }
                 string charName = Shared.SharedTableManager.MonsterInfo.Get(n).PrefabName; 
                 charac = Resources.Load("Characters/" + charName) as GameObject;
@@ -105,7 +104,6 @@ public class ResPoolManager : MonoBehaviour
             //    uiPrefab.Add(uiName, ui);
             //}
             
-
             // UI2
             Dictionary<string, GameObject> uiPrefab = new Dictionary<string, GameObject>();
             indexCount = Shared.SharedTableManager.UIPrefab.Dictionary.Count;

@@ -12,6 +12,7 @@ namespace DefineEnums
     public enum eMONSTERTYPE
     {
         eMONSTERTYPE_ZOMBIE1        = 1,
+        eMONSTERTYPE_MUTANT
     }
 
     public enum eANITYPECHAR
@@ -21,6 +22,7 @@ namespace DefineEnums
         eANITYPECHAR_RUN,
         eANITYPECHAR_ATTACK, // 따로나중에 내부파라메터로 컨트롤
         eANITYPECHAR_RELOAD,
+        eANITYPECHAR_JUMP,
         eANITYPECHAR_DEATH = 50
     }
 

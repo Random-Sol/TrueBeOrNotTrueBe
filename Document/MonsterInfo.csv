@@ -1,2 +1,3 @@
 Index,MonNumber,PrefabName,CharName,Personality,Att,Def,HP,Exp
 1,1001,Zombie1,Black Zombie,ePERSONALITYTYPE_IMPATIENT,3,0,50,3
+2,1002,Mutant,Mutant,ePERSONALITYTYPE_EXCITED,10,3,200,15

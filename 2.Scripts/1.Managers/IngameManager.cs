@@ -49,7 +49,6 @@ public class IngameManager : MonoBehaviour
         Shared.SharedGameTableManager.AllLoadTalbes();
         Shared.ResPoolManager.LoadResource(eSCENENAME.eSCENENAME_INGAMESCENE);
         Shared.UIManager.InitScene(); // 이게 Awake에 있어서 로드가 되지않아 오류가 있었음
-        Debug.Log(Shared.SharedTableManager.MonsterInfo.Get(1).CharName);
 
         InitializeGame(1);
         //
