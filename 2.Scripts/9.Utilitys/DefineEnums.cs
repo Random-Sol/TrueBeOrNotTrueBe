@@ -15,17 +15,6 @@ namespace DefineEnums
         eMONSTERTYPE_MUTANT
     }
 
-    public enum eANITYPECHAR
-    {
-        eANITYPECHAR_IDLE,
-        eANITYPECHAR_WALK,
-        eANITYPECHAR_RUN,
-        eANITYPECHAR_ATTACK, // 따로나중에 내부파라메터로 컨트롤
-        eANITYPECHAR_RELOAD,
-        eANITYPECHAR_JUMP,
-        eANITYPECHAR_DEATH = 50
-    }
-
     public enum eHITPOSTYPE
     {
         HITPOSTYPE_HEAD,

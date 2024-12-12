@@ -7,8 +7,6 @@ using UnityEngine.AI;
 
 public class AIPlayer : AIBase
 {
-    
-
     // 플레이어 제어 관련
     [Header("제어 정보")]
     [SerializeField] float WalkSpeed = 2f;
@@ -26,18 +24,22 @@ public class AIPlayer : AIBase
     UIMiniInfoBox UiMiniInfoBox;
 
     // 시간관련
-    bool IsReload;
+    public bool IsReload { get; set; }
     float ReloadTime = 1f;
     int MaxBulletCount = 12;
     float PassReloadTime;
     int NowBulletCount;
+    public WeaponManager WeaponManager;
 
-    void Awake()
+    private void Start()
     {
-        Init();
+        //Init();
+        WeaponManager = new WeaponManager();
+        //
     }
 
-    
+
+
 
 
     void Update()
@@ -52,12 +54,10 @@ public class AIPlayer : AIBase
             return;
         }
 
-        Shootting();
-        
+        WeaponManager.WeaponAttack();
+        //Shootting();
         float CameraY = Input.GetAxisRaw("Horizontal");
         transform.Rotate(0, RotY * CameraY * Time.deltaTime, 0);
-
-        Jump();
 
         UpdateAI();
     }
@@ -92,36 +92,24 @@ public class AIPlayer : AIBase
         }
 
         AniController.SetBool("IsRun", IsRun); // 애니메이션 세팅
-
         CurrentSpeed = IsRun ? RunSpeed : WalkSpeed;
-
         float mz = Input.GetAxisRaw("Vertical");
         transform.Translate(Vector3.forward * mz * CurrentSpeed * Time.deltaTime);
     }
 
     void Jump()
     {
-        if (Input.GetButtonDown("Jump"))
+        if (!IsJumping)
         {
-            if (!IsJumping)
-            {
-                IsJumping = true;
-                PlayerRD.velocity = new Vector3(PlayerRD.velocity.x, JumpHeight, PlayerRD.velocity.z);
-                AniController.SetTrigger("IsJump");
-            }
-            else
-            {
-                return;
-            }
+            IsJumping = true;
+            PlayerRD.velocity = new Vector3(PlayerRD.velocity.x, JumpHeight, PlayerRD.velocity.z);
+            AniController.SetTrigger("IsJump");
         }
-
-        
-
     }
 
     public override void Init()
     {
-        PlayerObj = GetComponent<Player>();
+        PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AniController = GetComponentInChildren<Animator>();
         PlayerRD = GetComponentInChildren<Rigidbody>();
         UiMiniInfoBox = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
@@ -129,12 +117,11 @@ public class AIPlayer : AIBase
         Shared.SharedUIManager.IsPaused = true;
         PlayerObj.IsDead = false;
         IsJumping = false;
+        Debug.Log(object.ReferenceEquals(this, Shared.SharedIngameManager.AIPlayerObj));
+        Debug.Log(PlayerObj.IsDead);
+
     }
 
-    public override void ChangeAniStateFromType(eANITYPECHAR _Type)
-    {
-        base.ChangeAniStateFromType(_Type);
-    }
 
     public override void UpdateAI() // 나중에 무기타입을 넣어볼 예정 // 이동하면서 공격같은걸 할려면 어떻게해야하지?? 찾아보니 애니메이션 블랜드를 사용해야하나? 그리고 효과적인 애니메이터 설정
     {
@@ -142,19 +129,50 @@ public class AIPlayer : AIBase
         {
             return;
         }
+        else if (IsReload)
+        {
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RELOAD);
+            return;
+        }
 
         if (!Input.anyKey)
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_IDLE);
         }
-
-        base.UpdateAI();
+        else if (Input.GetKeyDown(KeyCode.Space) && !IsJumping)
+        {
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_JUMP);
+        }
+       
+        switch (NowAniType)
+        {
+            case eANITYPECHAR.eANITYPECHAR_IDLE:
+                Idle();
+                break;
+            case eANITYPECHAR.eANITYPECHAR_WALK:
+                Walk();
+                break;
+            case eANITYPECHAR.eANITYPECHAR_RUN:
+                Run();
+                break;
+            case eANITYPECHAR.eANITYPECHAR_ATTACK:
+                Attack();
+                break;
+            case eANITYPECHAR.eANITYPECHAR_RELOAD:
+                Reload();
+                break;
+            case eANITYPECHAR.eANITYPECHAR_JUMP:
+                Jump();
+                break;
+            case eANITYPECHAR.eANITYPECHAR_DEATH:
+                Death();
+                break;
+        }
 
         ChangeAniStateFromType(NowAniType);
     }
     protected override void Idle()
     {
-        base.Idle();
         if (Input.GetButtonDown("Fire1"))
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
@@ -170,21 +188,13 @@ public class AIPlayer : AIBase
                 ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
             }
         }
-        else if (Input.GetKeyDown(KeyCode.Space))
+        else if (Input.GetKeyDown(KeyCode.Space) && !IsJumping)
         {
-            if (!IsJumping)
-            {
-                AniController.SetTrigger("IsJump");
-            }
-            else
-            {
-                return;
-            }
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_JUMP);
         }
     }
     protected override void Walk()
     {
-        base.Walk();
         if (Input.GetButtonDown("Fire1"))
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
@@ -199,7 +209,6 @@ public class AIPlayer : AIBase
     }
     protected override void Run()
     {
-        base.Run();
         if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
         {
             if (CurrentSpeed < 3)
@@ -211,7 +220,6 @@ public class AIPlayer : AIBase
 
     protected override void Attack()
     {
-        base.Attack();
         if (IsReload)
         {
             return;
@@ -235,105 +243,101 @@ public class AIPlayer : AIBase
 
     protected override void Reload()
     {
-        if (IsReload)
-        {
-            base.Reload();
-        }
-        else
-        {
-            base.Idle();
-        }
-    }
-
-    void Shootting()
-    {
         if (!IsReload)
         {
-            if (Input.GetButtonDown("Fire1"))
-            {
-                if (!CastFireTouch(Input.mousePosition))
-                {
-                    Debug.Log("아무것도 없다!!");
-                    return;
-                }
-
-                if (NowBulletCount-- > 0)
-                {
-                    StopCoroutine(Reloadding());
-                    UiMiniInfoBox.SetAttackGauge(NowBulletCount);
-
-                }
-                else if (NowBulletCount <= 0)
-                {
-                    IsReload = true;
-                    ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RELOAD);
-                    StartCoroutine(Reloadding());
-                }
-            }
+            ChangeAniStateFromType(NowAniType);
         }
     }
 
-    IEnumerator Reloadding()
-    {
-        while (IsReload)
-        {
-            PassReloadTime += Time.deltaTime;
-            if (PassReloadTime >= ReloadTime * Time.deltaTime)
-            {
-                PassReloadTime = 0;
-                UiMiniInfoBox.SetAttackGauge(++NowBulletCount);
-                if (NowBulletCount >= MaxBulletCount)
-                {
 
-                    IsReload = false;
-                }
-            }
-            yield return null;
-        }
-    }
+    //IEnumerator Reloadding()
+    //{
+    //    while (IsReload)
+    //    {
+    //        PassReloadTime += Time.deltaTime;
+    //        if (PassReloadTime >= ReloadTime * Time.deltaTime)
+    //        {
+    //            PassReloadTime = 0;
+    //            UiMiniInfoBox.SetAttackGauge(++NowBulletCount);
+    //            if (NowBulletCount >= MaxBulletCount)
+    //            {
 
-    bool CastFireTouch(Vector3 _TouchPos)
-    {
-        RaycastHit rHit;
-        Ray ray = PlayerObj.ActionCamaraObject.MyCam.ScreenPointToRay(_TouchPos);
+    //                IsReload = false;
+    //            }
+    //        }
+    //        yield return null;
+    //    }
+    //}
+    //void Shootting()
+    //{
+    //    if (!IsReload)
+    //    {
+    //        if (Input.GetButtonDown("Fire1"))
+    //        {
+    //            if (!CastFireTouch(Input.mousePosition))
+    //            {
+    //                Debug.Log("아무것도 없다!!");
+    //                return;
+    //            }
 
-        int lMask = 1 << LayerMask.NameToLayer("Enemy");
-        lMask |= 1 << LayerMask.NameToLayer("Map");
-        if (Physics.Raycast(ray, out rHit, AttactDistance, lMask))
-        {
-            switch (rHit.transform.tag)
-            {
-                case "Terrain":
-                    //Debug.Log("Map에 맞았습니다..");
-                    StartEffect(rHit.point, EffectType.MapHit);
-                    break;
-                case "Topographical":
-                    //Debug.Log("지형 오브젝트에 닿았습니다..");
-                    StartEffect(rHit.point, EffectType.TerrainTopographical);
-                    break;
-                case "EnHead":
-                case "EnBody":
-                    Debug.Log(rHit.transform.tag);
-                    StartEffect(rHit.point, EffectType.EnemyHit);
-                    StrikeDetectSensor sensor = rHit.transform.GetComponent<StrikeDetectSensor>();
-                    sensor.TouchTheSensor(PlayerObj.FinishedDamage, transform);
+    //            if (NowBulletCount-- > 0)
+    //            {
+    //                StopCoroutine(Reloadding());
+    //                UiMiniInfoBox.SetAttackGauge(NowBulletCount);
 
-                    break;
-                default:
-                    Debug.Log(rHit.transform.name + "의 Tag가 이상합니다. 확인바랍니다.");
-                    break;
-            }
-            return true;
-        }
-        return false;
-    }
+    //            }
+    //            else if (NowBulletCount <= 0)
+    //            {
+    //                IsReload = true;
+    //                ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RELOAD);
+    //                StartCoroutine(Reloadding());
+    //            }
+    //        }
+    //    }
+    //}
 
-    void StartEffect(Vector3 _Point, EffectType _Type)
-    {
-        GameObject prefab = Shared.ResPoolManager.GetEffPrefab(_Type);
-        GameObject go = Instantiate(prefab, _Point, Quaternion.identity);
-        Destroy(go, 4);
-    }
+    //bool CastFireTouch(Vector3 _TouchPos)
+    //{
+    //    RaycastHit rHit;
+    //    Ray ray = PlayerObj.ActionCamaraObject.MyCam.ScreenPointToRay(_TouchPos);
+
+    //    int lMask = 1 << LayerMask.NameToLayer("Enemy");
+    //    lMask |= 1 << LayerMask.NameToLayer("Map");
+    //    if (Physics.Raycast(ray, out rHit, AttactDistance, lMask))
+    //    {
+    //        switch (rHit.transform.tag)
+    //        {
+    //            case "Terrain":
+    //                //Debug.Log("Map에 맞았습니다..");
+    //                StartEffect(rHit.point, EffectType.MapHit);
+    //                break;
+    //            case "Topographical":
+    //                //Debug.Log("지형 오브젝트에 닿았습니다..");
+    //                StartEffect(rHit.point, EffectType.TerrainTopographical);
+    //                break;
+    //            case "EnHead":
+    //            case "EnBody":
+    //                Debug.Log(rHit.transform.tag);
+    //                StartEffect(rHit.point, EffectType.EnemyHit);
+    //                StrikeDetectSensor sensor = rHit.transform.GetComponent<StrikeDetectSensor>();
+    //                sensor.TouchTheSensor(PlayerObj.FinishedDamage, transform);
+
+    //                break;
+    //            default:
+    //                Debug.Log(rHit.transform.name + "의 Tag가 이상합니다. 확인바랍니다.");
+    //                break;
+    //        }
+    //        return true;
+    //    }
+    //    return false;
+    //}
+
+    //void StartEffect(Vector3 _Point, EffectType _Type)
+    //{
+    //    GameObject prefab = Shared.ResPoolManager.GetEffPrefab(_Type);
+    //    GameObject go = Instantiate(prefab, _Point, Quaternion.identity);
+    //    Destroy(go, 2);
+    //}
 
     public void Hitting(int _Damage)
     {
@@ -344,7 +348,7 @@ public class AIPlayer : AIBase
         {
             PlayerObj.CharNowHP = 0;
             PlayerObj.IsDead = true;
-            GetComponent<CapsuleCollider>().enabled = false;
+            //GetComponent<CapsuleCollider>().enabled = false;
             Debug.Log("YOU DIE");
         }
         UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
@@ -359,7 +363,6 @@ public class AIPlayer : AIBase
             DamageDetectZone enemy = _Other.GetComponent<DamageDetectZone>();
             Hitting(enemy._finishedDamage);
         }
-
     }
 
     private void OnCollisionEnter(Collision _Other) // 점프
@@ -367,6 +370,7 @@ public class AIPlayer : AIBase
         if (_Other.gameObject.layer == LayerMask.NameToLayer("Map"))
         {
             IsJumping = false;
+            ChangeAniStateFromType(CurrentSpeed < 3 ? eANITYPECHAR.eANITYPECHAR_WALK : eANITYPECHAR.eANITYPECHAR_RUN);
         }
     }
 }

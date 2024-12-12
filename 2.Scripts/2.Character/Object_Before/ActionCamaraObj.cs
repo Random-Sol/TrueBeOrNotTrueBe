@@ -16,21 +16,32 @@ public class ActionCamaraObj : MonoBehaviour
     [SerializeField] Vector3 OffSetVector3;
     [SerializeField] Quaternion OffSetQuaternion;
 
+
     bool IsShaking;
-    bool IsTakeTurn = false;
+    bool IsTakeTurn;
     int NowIndex;
-    float CamSpeed = 22f;
-    float RotSpeed = 60f;
-    float CamDistance = 2f;
+    float CamSpeed;
+    float RotSpeed;
+    float CamDistance;
 
     Transform ExamineLookAtPoint;
     List<Vector3> ExaminePositionList;
     Vector3 NextPosition;
-    GameObject PlayerObj;
     Vector3 TargetPos;
     Vector3 TargetRot;
+    Player PlayerObj;
 
     public Camera MyCam { get { return GetComponent<Camera>(); } }
+
+    private void Start()
+    {
+        IsShaking = false;
+        IsTakeTurn = false;
+        CamSpeed = 22f;
+        RotSpeed = 60f;
+        CamDistance = 2f;
+        PlayerObj = Shared.SharedIngameManager.PlayerObj;
+    }
 
     private void Update() // fixed는 동기화하는곳에서 쓰는것이 좋다.
     {
@@ -62,24 +73,26 @@ public class ActionCamaraObj : MonoBehaviour
                 transform.LookAt(ExamineLookAtPoint);
             }
         }
+        
 
 
-
-    }
-
-    private void LateUpdate() // 플레이어가 돈다음에 움직이게하기위해서 late업데이트에
-    {
-        if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_PLAY) // SRT 3D공간에서 계산한는순서 
+        if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_PLAY) // SRT 3D공간에서 계산한는순서
         {
-            TargetPos = Shared.SharedIngameManager.PlayerObj.transform.position - transform.forward * CamDistance;
-            TargetRot = new Vector3(transform.rotation.eulerAngles.x, Shared.SharedIngameManager.PlayerObj.transform.rotation.eulerAngles.y, 0);
+            Vector3 targetRotation = new Vector3(transform.rotation.eulerAngles.x, PlayerObj.transform.rotation.eulerAngles.y, 0);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetRotation), RotSpeed * Time.deltaTime);
 
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(TargetRot), RotSpeed * Time.deltaTime); // Quaternion쓰는이유는 짐벌락이 발생하는 곳은 Quaternion 끼는현상을해결
-            TargetPos.y += OffSetVector3.y;
-            transform.position = Vector3.Lerp(transform.position, TargetPos, Time.deltaTime * CamSpeed);
+            Vector3 targetPosition = PlayerObj.transform.position - transform.forward * CamDistance + new Vector3(0, OffSetVector3.y, 0);
+            transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * CamSpeed);
             // 케릭턴나 카메라는 Quaternion을 쓴다 Quaternion이 rotationq보다 느리다..
         }
     }
+
+    private void LateUpdate() // 플레이어가 돈다음에 움직이게하기위해서 late업데이트에서 할려고했는데 이러면 update다음에 하는데 update에서 이동까지 받아야 여기서 할수있따.
+    {
+       
+       
+    }
+
 
 
 
@@ -114,17 +127,16 @@ public class ActionCamaraObj : MonoBehaviour
         return ExaminePositionList[nextIndex];
     }
 
-    public void StartHitShake(float _Duration)// 테스트방법
+    public void StartHitShake(float _Duration)
     {
-        if (IsShaking)
+        if (!IsShaking)
         {
-            return;
+            StartCoroutine(HitShake(_Duration));
         }
-        IsShaking = true; // 한번맞고 끝나야 시작하게끔 넣었다
-        StartCoroutine(HitShake(_Duration));
     }
     IEnumerator HitShake(float _Duration) // 지속시간 duration
     {
+        IsShaking = true;
         float halfDuration = _Duration / 2;
         float elapsed = 0;
         float tick = Random.Range(-10f, 10f);
@@ -144,8 +156,7 @@ public class ActionCamaraObj : MonoBehaviour
             yield return null;
         }
 
-        IsShaking = false;
         transform.position = originPos;
-        yield return null;
+        IsShaking = false;
     }
 }

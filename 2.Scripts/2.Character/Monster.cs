@@ -16,12 +16,6 @@ public class Monster : CharacterBase
         Def = _Def;
     }
 
-    [Header("제어 정보")]
-    [SerializeField] float WalkSpeed = 1f;
-    [SerializeField] float RunSpeed = 4.5f;
-    [SerializeField] float MaxWaitTime = 12f;
-    [SerializeField] float MinWaitTime = 4.2f;
-    [SerializeField] float AttackDistance = 2.5f;
     //[SerializeField] float _speedScale = 1;
     [Header("구성 정보")]
     [SerializeField] Transform RootZone;
@@ -56,67 +50,19 @@ public class Monster : CharacterBase
 
     void Update()
     {
-        //switch (NowAniType)
-        //{
-        //    case eANITYPECHAR.eANITYPECHAR_IDLE:
-        //        if ((NowWaitTime -= Time.deltaTime) <= 0)
-        //        {
-        //            IsSelectAct = false;
-        //        }
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_WALK:
-        //        if (NavAgent.remainingDistance <= NavAgent.stoppingDistance)  //remainingDistance 는 남은거리 stoppingDistance 는 멈추는거리 stoppingDistance = 0 
-        //        {
-        //            IsSelectAct = false;
-        //        }
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_RUN:
-        //        if (NavAgent.remainingDistance <= NavAgent.stoppingDistance)  //remainingDistance 는 남은거리 stoppingDistance 는 멈추는거리 stoppingDistance = 0 
-        //        {
-        //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
-        //        }
-        //        else
-        //        {
-        //            NavAgent.SetDestination(TargetPlayer.position);
-        //        }
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_ATTACK:
-        //        if (NavAgent.remainingDistance <= NavAgent.stoppingDistance)
-        //        {
-        //            transform.LookAt(TargetPlayer); // 밀려서 옆으로 빠질수도있으니깐 계속 플레이어방향을 보게한다.
-        //        }
-        //        else
-        //        {
-        //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
-        //            NavAgent.SetDestination(TargetPlayer.position);
-        //        }
-        //        break;
-        //}
-        ////if (Vector3.Distance(transform.position, _roammingList[_nextIndex]) <= (_navAgent.speed * Time.deltaTime)) 이게 전에 배운거
-
-
-        //ProcessAISelect();
     }
 
     public void InitSetData(int _Charindex, int _StartIdx, List<Vector3> _Points, eROAMMINGTYPE _Type)
     {
-        AIMonsterObj = GetComponent<AIMonster>();
-        //string name = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Charindex, CharacterInfoTable.Index.CharName.ToString());  // 테이블에서 이름을 가져오는것
-        //int att = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Att.ToString());
-        //int def = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.Def.ToString());
-        //int hp = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToI(_Charindex, CharacterInfoTable.Index.HP.ToString());
-        
+        AIMonsterObj = GetComponent<AIMonster>();        
         string name = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).CharName;  // 테이블에서 이름을 가져오는것 // 갑자기 한글이름이 깨진다 왜지? 폰트 다시만들어써도 안됨.
-        
         int att = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Att;
         int def = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Def;
         int hp = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).HP;
 
         InitStart(name, att, def, hp);
         NowHP = hp;
-
         GiveXp = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Exp;
-
         RoammingList = _Points;
         string personality = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Personality; //테이블에서 타입을 가져오는것
 
@@ -142,197 +88,8 @@ public class Monster : CharacterBase
 
         UiMiniStatWnd.InitData(Name);
         UiMiniStatWnd.WindowVisible(false);
+        IsDead = false;
     }
-
-    //public void SetPosition(Vector3 _Pos)
-    //{
-    //    NavAgent.SetDestination(_Pos);
-    //    //SetSpeedScale(_speedScale);
-    //    ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
-    //}
-
-    //public void Hitting(eHITPOSTYPE _Hitpos, int _Damage, Transform _Target)
-    //{
-    //    int finalDam = _Damage;
-    //    if (TargetPlayer == null)
-    //    {
-    //        TargetPlayer = _Target;
-    //    }
-    //    if (_Hitpos == eHITPOSTYPE.HITPOSTYPE_HEAD)
-    //    {
-    //        // 원샷에 해당하는 내용
-    //        finalDam += DefineUtility._criticalMagnificaiton;
-    //        TargetPlayer.GetComponent<Player>().TakeXp(GiveXp);
-    //    }
-    //    NowHP -= ((finalDam -= FinishedDamage) < 0) ? 1 : finalDam;
-
-    //    if (NowHP <= 0)
-    //    {
-    //        NowHP = 0;
-    //        UiMiniStatWnd.SetRate(HpRate);
-    //        //ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
-    //        for (int n = 0; n < SensorList.Count; n++)
-    //        {
-    //            SensorList[n].DisableTrigger();
-    //        }
-    //        Destroy(gameObject, DefineUtility._timeDisapperBody);
-    //        TargetPlayer.GetComponent<Player>().TakeXp(GiveXp);
-    //        Shared.IngameManager.AddKill();
-    //        return;
-    //    }
-    //    UiMiniStatWnd.SetRate(HpRate); // 맞을때 hp가 보이게하는 것
-
-    //    if (Vector3.Distance(TargetPlayer.position, transform.position) <= AttackDistance)
-    //    {
-    //        // 공격 시작하는 내용
-    //        //ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
-    //    }
-    //    else
-    //    {
-    //        //ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);// 플레이어에게 이동하는 내용
-    //        NavAgent.SetDestination(TargetPlayer.position);                                       // 링크 주변과 이어져 상호작용하는게 있다.ex 주변적도 같이 공격하는 등
-    //    }
-    //    //Debug.Log(hispos);
-    //}
-
-    //void SetSpeedScale(float _Scale)
-    //{
-    //    NavAgent.speed = WalkSpeed * _Scale;
-    //    AniController.speed = WalkSpeed * _Scale;
-    //}
-
-    //public void StartAttack(int _Id)
-    //{
-    //    ZoneList[_Id].ZoneOnOff(true);
-    //}
-
-    //public void EndAttack(int _Id)
-    //{
-    //    ZoneList[_Id].ZoneOnOff(false);
-    //    NextAttackID = Random.Range(0, ZoneList.Count);
-    //    AniController.SetInteger("AttackID", NextAttackID);
-    //}
-
-    //Vector3 GetNextPosition()  // 여기서 로밍포인트를 해야한다.
-    //{
-    //    int index = -1;
-    //    switch (MyRoamType)
-    //    {
-    //        case eROAMMINGTYPE.eROAMMINGTYPE_RANDOMINDEX:
-
-    //            do
-    //            {
-    //                index = Random.Range(0, RoammingList.Count);
-
-    //            } while (index == NextIndex);
-    //            NextIndex = index;
-    //            break;
-    //        case eROAMMINGTYPE.eROAMMINGTYPE_INORDERROOP:
-    //            if (++NextIndex >= RoammingList.Count)
-    //            {
-    //                NextIndex = 0;
-    //            }
-    //            break;
-    //        case eROAMMINGTYPE.eROAMMINGTYPE_INORDERONE:
-    //            if (++NextIndex >= RoammingList.Count)
-    //            {
-    //                WaitSelectRate = 100;
-    //                NextIndex = RoammingList.Count - 1;
-    //                //return _roammingList[0]; 내가 한것
-    //            }
-    //            break;
-    //        case eROAMMINGTYPE.eROAMMINGTYPE_BACKNFORTH:  // 끝까지 갔다가 끝에서 처음으로 돌아왔다가 하는것을 만들어야함
-
-    //            {
-    //                //int srt = 0;
-    //                //int last = 1;
-    //                //if (_nextIndex == srt)
-    //                //{
-    //                //    _nextIndex = last;
-    //                //}
-    //                //else
-    //                //{
-    //                //    _nextIndex = srt;
-    //                //}
-    //            } // 내가한것
-    //            if (IsReverse)
-    //            {
-    //                if (--NextIndex < 0)
-    //                {
-    //                    NextIndex = 1;
-    //                    IsReverse = false;
-    //                }
-    //            }
-    //            else
-    //            {
-    //                if (++NextIndex >= RoammingList.Count)
-    //                {
-    //                    NextIndex = RoammingList.Count - 2;
-    //                    IsReverse = true;
-    //                }
-    //            }
-    //            break;
-    //    }
-
-    //    return RoammingList[NextIndex];
-
-    //}
-
-    //void ProcessAISelect()
-    //{
-    //    if (!IsSelectAct)
-    //    {
-    //        int number = Random.Range(0, 100); // 정수는 이상 미만
-    //        if (number < WaitSelectRate)
-    //        {
-    //            //대기
-    //            NowWaitTime = Random.Range(MinWaitTime, MaxWaitTime); // 실수일경우 이상 이하
-    //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_IDLE);
-    //            //Debug.LogFormat("IDLE({0})초", _nowAniType);
-    //        }
-    //        else
-    //        {
-    //            NavAgent.destination = GetNextPosition(); //이동
-    //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
-    //        }
-    //        IsSelectAct = true;
-    //    }
-    //}
-
-    //public void ChangeAniStateFromType(eANITYPECHAR _Type)
-    //{
-    //    if (IsDead)
-    //    {
-    //        return;
-    //    }
-
-    //    switch (_Type)
-    //    {
-    //        case eANITYPECHAR.eANITYPECHAR_IDLE:
-    //            AniController.SetInteger("IdleID", Random.Range(0, 2)); // 나중에 수정해야함
-    //            break;
-    //        case eANITYPECHAR.eANITYPECHAR_WALK:
-    //            NavAgent.speed = WalkSpeed;
-    //            NavAgent.stoppingDistance = 0;
-    //            break;
-    //        case eANITYPECHAR.eANITYPECHAR_RUN:
-    //            NavAgent.speed = RunSpeed;
-    //            NavAgent.stoppingDistance = AttackDistance;
-    //            break;
-    //        case eANITYPECHAR.eANITYPECHAR_ATTACK:
-    //            AniController.SetInteger("AttackID", 1);
-    //            break;
-
-    //        case eANITYPECHAR.eANITYPECHAR_DEATH:
-    //            AniController.SetTrigger("DeadAct");
-    //            AniController.SetBool("IsHDead", IsHead);
-    //            NavAgent.enabled = false;
-    //            break;
-    //    }
-    //    AniController.SetInteger("AniState", (int)_Type);
-
-    //    NowAniType = _Type; 
-    //}
 
     int GetPerType(string _TpyeName)
     {

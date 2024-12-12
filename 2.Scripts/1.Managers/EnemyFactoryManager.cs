@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using DefineEnums;
 
-public class EnemySpawnFactory : MonoBehaviour
+public class EnemyFactoryManager : MonoBehaviour
 {
     [Header("Sqawn Param")] // 스폰을 하기위한 값들
     // 위치(와 방향은 한몸), 몹의 종류, 소환에 필요한 시간, 최대 소환 개수, // 로밍포인트를 만들어둔다 일반적으로(움직임의 경로같은)
@@ -18,7 +18,7 @@ public class EnemySpawnFactory : MonoBehaviour
     List<GameObject> SpawnEnemys;
     List<Vector3> WayPointList;
     
-    MonsterFactroy monsterFactroy;
+    MonsterFactroy MonsterFactroyObj;
 
     string CharName;
     int SpawnObjIndex; 
@@ -27,7 +27,7 @@ public class EnemySpawnFactory : MonoBehaviour
 
     private void Start()
     {
-        monsterFactroy = new MonsterFactroy();
+        MonsterFactroyObj = new MonsterFactroy();
     }
 
     
@@ -37,19 +37,14 @@ public class EnemySpawnFactory : MonoBehaviour
         {
             return;
         }
-
         Spawnobj();
-
     }
 
     public void InitSet(int _Index)
     {
-        
-
         SpawnObjIndex = _Index;
         SpawnEnemys = new List<GameObject>();
-        WayPointList = new List<Vector3>();
-        monsterFactroy.WayPointList = new List<Vector3>();
+        MonsterFactroyObj.WayPointList = new List<Vector3>();
         //string charName = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Index, CharacterInfoTable.Index.PrefabName.ToString());
         CharName = Shared.SharedTableManager.MonsterInfo.Get(_Index).PrefabName;
         SpawnPrefab = Shared.ResPoolManager.GetCharPrefab(CharName);
@@ -58,11 +53,7 @@ public class EnemySpawnFactory : MonoBehaviour
         Transform root = transform.GetChild(0);
         for (int n = 0; n < root.childCount; n++)
         {
-            WayPointList.Add(root.GetChild(n).position);
-        }
-        for (int n = 0; n < root.childCount; n++)
-        {
-            monsterFactroy.WayPointList.Add(root.GetChild(n).position);
+            MonsterFactroyObj.WayPointList.Add(root.GetChild(n).position);
         }
         IsEnable = true;
 
@@ -100,12 +91,16 @@ public class EnemySpawnFactory : MonoBehaviour
                         //int Startindex = StartingPoint();
                         //GameObject go = Instantiate(SpawnPrefab, WayPointList[Startindex], transform.rotation);
                         //Monster obj = go.GetComponent<Monster>();
-                        GameObject go = monsterFactroy.CreateObj(2, "");
-                        Monster obj = monsterFactroy.MonsterObj;
-                        SpawnEnemys.Add(go);
+                        GameObject monsterObj = MonsterFactroyObj.CreateObj(2, "");
+                        Monster obj = monsterObj.GetComponent<Monster>();
+                        SpawnEnemys.Add(monsterObj);
+                        if (obj != null)
+                        {
+                            obj.InitSetData(SpawnObjIndex, MonsterFactroyObj.Startindex, MonsterFactroyObj.WayPointList, RoammingType);
+                        }
                         //GameObject go = GetObject(CharName);
 
-                        obj.InitSetData(SpawnObjIndex, monsterFactroy.Startindex, WayPointList, RoammingType);
+                        
                         MaximumSpawnCount--;
                         if (SpawnEnemys.Count >= LimitGenCount)
                         {
@@ -121,24 +116,8 @@ public class EnemySpawnFactory : MonoBehaviour
     public void DestroySpawnObj()
     {
         IsEnable = false;
-
     }
     
-
-    int StartingPoint()
-	{
-		int index = 0;
-		switch (RoammingType)
-		{
-			case eROAMMINGTYPE.eROAMMINGTYPE_RANDOMINDEX:
-				index = Random.Range(0, WayPointList.Count);
-				break;
-			default:
-				index = 0;
-				break;
-		}
-		return index;
-	}
 
 }
 // 중복if문에서는 우선순위 확인

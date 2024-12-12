@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class Shared
 {
-    public static EnemySpawnFactory EnemySpawnFactory;
+    public static EnemyFactoryManager EnemyFactoryManager;
     public static IngameManager IngameManager;
     public static ResPoolManager ResPoolManager;
     public static UIManager UIManager;
@@ -14,7 +14,7 @@ public static class Shared
     public static TableDataBase TableDataBase;
     public static TableManager TableManager;
 
-    public static ResPoolManager SharedResPoolManager
+    public static ResPoolManager SharedResPoolManager  // ΩÃ±€≈Ê Unity Ver
     {
         get { return ResPoolManager; }
     }
@@ -29,9 +29,9 @@ public static class Shared
         get { return UIManager; }
     }
 
-    public static EnemySpawnFactory SharedEnemySpawnFactory
+    public static EnemyFactoryManager SharedEnemyFactoryManager
     {
-        get { return EnemySpawnFactory; }
+        get { return EnemyFactoryManager; }
     }
 
     public static GameTableManager SharedGameTableManager

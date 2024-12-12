@@ -7,6 +7,8 @@ public class MonsterFactroy : ObjFatory
 {
     public Monster MonsterObj;
     public AIMonster AIMonsterObj;
+    public AIZombie AIZombieObj;
+    public AIMutant AIMutantObj;
     public GameObject MonsterGameObj;
     public List<Vector3> WayPointList;
     public eROAMMINGTYPE RoammingType;
@@ -16,26 +18,18 @@ public class MonsterFactroy : ObjFatory
     public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1) // 필요한거 인덱스 이름 생성갯수
     {
         eMONSTERTYPE type = (eMONSTERTYPE)_CharIndex;
+        GameObject monsterObj = Shared.SharedResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
+        Startindex = StartingPoint();
+        MonsterGameObj = Object.Instantiate(monsterObj, WayPointList[Startindex], Quaternion.identity);
         switch (type)
         {
             case eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1:
-                GameObject prefab = Shared.ResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
-
-                Startindex = StartingPoint();
-                MonsterGameObj = Object.Instantiate(prefab, WayPointList[Startindex], Quaternion.identity);
-
                 MonsterObj = MonsterGameObj.GetComponent<Monster>();
+                AIMonsterObj = MonsterGameObj.GetComponent<AIZombie>();
                 break;
             case eMONSTERTYPE.eMONSTERTYPE_MUTANT:
-                prefab = Shared.ResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
-                
-                
-                Startindex = StartingPoint();
-                Debug.Log(prefab);
-                MonsterGameObj = Object.Instantiate(prefab, WayPointList[Startindex], Quaternion.identity);
-                Debug.Log(MonsterGameObj);
-
                 MonsterObj = MonsterGameObj.GetComponent<Monster>();
+                AIMonsterObj = MonsterGameObj.GetComponent<AIMutant>();
                 break;
         }
 

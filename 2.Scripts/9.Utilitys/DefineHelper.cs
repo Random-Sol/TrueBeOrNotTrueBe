@@ -7,7 +7,7 @@ namespace DefineEnums
     public static class DefineUtility
     {
         public const int _criticalMagnificaiton = 40;
-        public const float _timeDisapperBody = 7.5f;
+        public const float _timeDisapperBody = 4.5f;
         public const float _visibleTime = 3.5f;
     }
 }

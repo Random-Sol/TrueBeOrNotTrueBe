@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using DefineEnums;
 using System.Threading;
+using static UnityEngine.ParticleSystem;
 
 
 public class IngameManager : MonoBehaviour
 {
-    EnemySpawnFactory[] SpawnFactoryList;
+    EnemyFactoryManager[] EnemyFactoryManagerList;
 
     eINGAMESTATE NowGameState;
     float CheckTime;
@@ -27,15 +28,12 @@ public class IngameManager : MonoBehaviour
     UIStateMessageBox UiStateMsgBox;
     UITimerBox UiTimer;
 
-    public Player PlayerObj
-    {
-        get { return Player; }
-    }
-    
-    public eINGAMESTATE CurrentState
-    {
-        get { return NowGameState; }
-    }
+    GameObject PlayerGameObj;
+
+
+    public Player PlayerObj { get { return Player; } }
+    public AIPlayer AIPlayerObj { get { return AIPlayer; } }
+    public eINGAMESTATE CurrentState { get { return NowGameState; } }
 
     void Awake()
     {
@@ -46,11 +44,11 @@ public class IngameManager : MonoBehaviour
     void Start() // 
     {
         //
-        Shared.SharedGameTableManager.AllLoadTalbes();
         Shared.ResPoolManager.LoadResource(eSCENENAME.eSCENENAME_INGAMESCENE);
         Shared.UIManager.InitScene(); // 이게 Awake에 있어서 로드가 되지않아 오류가 있었음
 
         InitializeGame(1);
+        
         //
 
     }
@@ -114,12 +112,13 @@ public class IngameManager : MonoBehaviour
     {
         //TableBase tBase = Shared.SharedGameTableManager.Get(TableName.StageInfoTalbe);
         //int spawnEndmyIndex = tBase.ToI(_Index, StageInfoTalbe.Index.CharInfoIndex.ToString());
-        int spawnEndmyIndex = Shared.SharedTableManager.MonsterInfo.Get(_Index).Index;
+        int spawnEndmyIndex = Shared.SharedTableManager.MonsterInfo.Get(2).Index; // 뮤탄트
 
-        SpawnFactoryList = GameObject.FindObjectsOfType<EnemySpawnFactory>(); // 복수형으로 받아올 수 있다.
-        for (int n = 0; n < SpawnFactoryList.Length; n++)
+        EnemyFactoryManagerList = GameObject.FindObjectsOfType<EnemyFactoryManager>(); // 복수형으로 받아올 수 있다.
+        for (int n = 0; n < EnemyFactoryManagerList.Length; n++)
         {
-            SpawnFactoryList[n].InitSet(spawnEndmyIndex);
+            EnemyFactoryManagerList[n].InitSet(spawnEndmyIndex);
+            
         }
 
         //ProgType = (eGAMEPROGTYPE)System.Enum.Parse(typeof(eGAMEPROGTYPE), tBase.ToS(_Index, StageInfoTalbe.Index.progType.ToString())); // 이름을가지고 Enum을 받아올수 있는 방법
@@ -146,9 +145,13 @@ public class IngameManager : MonoBehaviour
         
         SettingStageProg(_StageNum);
 
-        playerFactroy.CreateObj(1,"");
-        Player = playerFactroy.PlayerObj;
-        AIPlayer = playerFactroy.AIPlayerObj;
+        PlayerGameObj = playerFactroy.CreateObj(1,"");
+        Player = PlayerGameObj.GetComponent<Player>();
+        AIPlayer = PlayerGameObj.GetComponent<AIPlayer>();
+        if (AIPlayer != null)
+        {
+            AIPlayer.Init();
+        }
 
         //GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
         //GameObject go = GameObject.FindGameObjectWithTag("PlayerStart");
@@ -157,11 +160,11 @@ public class IngameManager : MonoBehaviour
         //AIPlayer = go.GetComponent<AIPlayer>();
 
 
-        ActionCamera = Camera.main.GetComponent<ActionCamaraObj>();
+        Player.ActionCamaraObject = Camera.main.GetComponent<ActionCamaraObj>();
         GameObject go = GameObject.FindGameObjectWithTag("CameraPositionList");
 
         UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
-        ActionCamera.SetPositions(go.transform);
+        Player.ActionCamaraObject.SetPositions(go.transform);
         UiStateMsgBox = Shared.UIManager.Get<UIStateMessageBox>(InGameUIName.StateMessageBox);
         UiTimer = Shared.UIManager.Get<UITimerBox>(InGameUIName.TimerBox);
 
@@ -220,9 +223,9 @@ public class IngameManager : MonoBehaviour
         UiStateMsgBox.Open("Wait!!!");
         NowParameter = 0;
 
-        for (int n = 0; n < SpawnFactoryList.Length; n++)
+        for (int n = 0; n < EnemyFactoryManagerList.Length; n++)
         {
-            SpawnFactoryList[n].DestroySpawnObj();
+            EnemyFactoryManagerList[n].DestroySpawnObj();
         }
 
         Player.StatMovement();

@@ -5,42 +5,35 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 
+
 public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티에서 사용한다. // 유한상태기계FSM 상태패턴
 {
+    public enum eANITYPECHAR
+    {
+        eANITYPECHAR_IDLE,
+        eANITYPECHAR_WALK,
+        eANITYPECHAR_RUN,
+        eANITYPECHAR_ATTACK, // 따로나중에 내부파라메터로 컨트롤
+        eANITYPECHAR_RELOAD,
+        eANITYPECHAR_JUMP,
+        eANITYPECHAR_DEATH = 50
+    }
+
     // 제어정보
     //protected float WalkSpeed;
     //protected float RunSpeed;
-    
+
     // 참조정보
     protected Player PlayerObj;
     protected Monster MonsterObj;
     protected Animator AniController;
-    protected NavMeshAgent NavAgent; // 나중에 내려야할듯
+   
 
     protected eANITYPECHAR NowAniType = eANITYPECHAR.eANITYPECHAR_IDLE;
 
     public abstract void Init();
 
 
-    public virtual void ChangeAniStateFromType(eANITYPECHAR _Type)
-    {
-        switch (_Type)
-        {
-            case eANITYPECHAR.eANITYPECHAR_IDLE:
-                break;
-            case eANITYPECHAR.eANITYPECHAR_WALK:
-                break;
-            case eANITYPECHAR.eANITYPECHAR_RUN:
-                break;
-            case eANITYPECHAR.eANITYPECHAR_ATTACK:
-                break;
-            case eANITYPECHAR.eANITYPECHAR_RELOAD: // 장전 애니메이션 다시 받기
-                break;
-        }
-        AniController.SetInteger("AniState", (int)_Type);
-
-        NowAniType = _Type;
-    }
 
     public virtual void UpdateAI()
     {
@@ -65,37 +58,27 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
                 Death();
                 break;
         }
+        ChangeAniStateFromType(NowAniType);
     }
 
-    protected virtual void Idle()
+    protected void ChangeAniStateFromType(eANITYPECHAR _Type) // 상태는 enum으로 정의
     {
-        NowAniType = eANITYPECHAR.eANITYPECHAR_IDLE;
-    }
-    protected virtual void Walk()
-    {
-        NowAniType = eANITYPECHAR.eANITYPECHAR_WALK;
-    }
-    protected virtual void Run()
-    {
-        NowAniType = eANITYPECHAR.eANITYPECHAR_RUN;
-    }
-    protected virtual void Attack()
-    {
-        NowAniType = eANITYPECHAR.eANITYPECHAR_ATTACK;
-    }
-    protected virtual void Reload()
-    {
-        NowAniType = eANITYPECHAR.eANITYPECHAR_RELOAD;
+        if (NowAniType == _Type) 
+            return;
+
+        AniController.SetInteger("AniState", (int)_Type);
+        NowAniType = _Type;
     }
 
-    protected virtual void Death()
-    {
-        NowAniType = eANITYPECHAR.eANITYPECHAR_DEATH;
-    }
+    // 상태
+    protected virtual void Idle() { }
+    protected virtual void Walk() { }
+    protected virtual void Run() { }
+    protected virtual void Attack() { }
+    protected virtual void Reload() { }
+    protected virtual void Death() { }
 
-
-
-
+    // 무브를 뺼려면 어떻게 해야하지???
 
     // Hiiting 중복 메소드가 있는데 상속하고싶은데 매개변수가 달라서 abstract 오버라이드는 안되고 오버로딩으로 여기서 정의를 해야하나? 아니면 상속이 불가하나?
 
@@ -125,3 +108,8 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
 // https://dongsik-blog.tistory.com/101 csv파일 공부
 // fieldofview 써서 연출 효과 넣기
 // 소스트리공부 소스트리는 제한이 조금있다.
+
+// 이펙트는 스킬 범위가 크지않은것들 짧게 적용되고 사라지는 것들
+// 파티클은 되게 광범위한 범위에 적용되는 것들 ex 눈 비 안개 아트에서 만듬
+// 버텍스 - 메쉬
+// 파티클시스템은 기본적으로 2D 그걸 3D에 적용시켜주는게 랜더러에 빌보드- 카메라방향에따라 돌려준다.

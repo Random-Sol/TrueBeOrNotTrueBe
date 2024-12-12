@@ -27,9 +27,7 @@ public class TestController : MonoBehaviour
             int mask = 1 << LayerMask.NameToLayer("Map");
             if (Physics.Raycast(r, out rHit, Mathf.Infinity, mask))
             {
-                //Debug.Log(rHit.point);
-                _EnemyObj.SetPosition(rHit.point);
-				_tagetPosition = rHit.point;
+
 				
 			}
 
