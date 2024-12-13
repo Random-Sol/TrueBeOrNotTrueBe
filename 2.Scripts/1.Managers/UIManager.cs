@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using DefineEnums;
 using UnityEngine.UI;
+using Unity.VisualScripting;
 
 public class UIManager : MonoBehaviour
 {
 
-    Dictionary<InGameUIName, object> UiList;
+    Dictionary<eINGAMEUINAME, object> UiList;
     Transform Root;
     Canvas MainFrame;
     Camera UiCamera;
@@ -18,13 +19,15 @@ public class UIManager : MonoBehaviour
 
     public Camera UiCam { get { return UiCamera; } }
 
+    public JoystickBase Joystick;
+
     void Awake()
     {
         if (Shared.UIManager == null)
             Shared.UIManager = this;
 
         DontDestroyOnLoad(this.gameObject);
-        UiList = new Dictionary<InGameUIName, object>();
+        UiList = new Dictionary<eINGAMEUINAME, object>();
     }
 
     void Start()
@@ -52,13 +55,19 @@ public class UIManager : MonoBehaviour
         {
             UiCamera = go.GetComponent<Camera>();
         }
-        GameObject prefab = Shared.ResPoolManager.GetUIPreFab(InGameUIName.UIInGameMain.ToString()); ;
+        GameObject prefab = Shared.ResPoolManager.GetUIPreFab(eINGAMEUINAME.eINGAMEUINAME_UIINGAMEMAIN.ToString().Replace("eINGAMEUINAME_", ""));
         go = Instantiate(prefab, Root);
         MainFrame = go.GetComponent<Canvas>();
         MainFrame.worldCamera = UiCamera; // 이래야지 카메라가 저쪾으로 날라가게 되어있다.
+
+        //
+        prefab = Shared.ResPoolManager.GetUIPreFab(eINGAMEUINAME.eINGAMEUINAME_JOYSTICKCONTROLLER.ToString().Replace("eINGAMEUINAME_", ""));
+        go = Instantiate(prefab, Root.GetChild(0));
+        Joystick = go.GetComponent<JoystickBase>();
+        //
     }
 
-    public T Get<T>(InGameUIName _Type)
+    public T Get<T>(eINGAMEUINAME _Type)
     {
         //임시
 
@@ -68,9 +77,9 @@ public class UIManager : MonoBehaviour
 
         if (!UiList.ContainsKey(_Type))
         {
-            GameObject prefab = Shared.ResPoolManager.GetUIPreFab(_Type.ToString());
+            GameObject prefab = Shared.ResPoolManager.GetUIPreFab(_Type.ToString().Replace("eINGAMEUINAME_", ""));
             GameObject go = null;
-            if (_Type > InGameUIName.window)
+            if (_Type > eINGAMEUINAME.eINGAMEUINAME_WINDOW)
             {
                 go = Instantiate(prefab, Root);
             }

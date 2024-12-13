@@ -244,7 +244,6 @@ public class AIMonster : AIBase
     }
     protected override void Death()
     {
-        base.Death();
         AniController.SetTrigger("DeadAct" );
         NavAgent.enabled = false;
         MonsterObj.IsDead = false;

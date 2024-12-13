@@ -8,7 +8,7 @@ public class UIInGameMain : MonoBehaviour
     public void OnClickPaused()
     {
         Time.timeScale = 0f;
-        Shared.SharedUIManager.Get<UIPaused>(InGameUIName.UIPaused).Open();
+        Shared.SharedUIManager.Get<UIPaused>(eINGAMEUINAME.eINGAMEUINAME_UIPAUSED).Open();
     }
 
     

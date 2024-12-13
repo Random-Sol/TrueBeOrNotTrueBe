@@ -13,11 +13,11 @@ public class JoystickBase : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     [SerializeField] private RectTransform BackGroundTransform; // 핸들이 움직이는 범위
     [SerializeField] private float HandleRange = 120f; // 핸들의 움직임 범위
 
-    private Vector2 InputVector; 
+    public Vector2 InputVector; 
     private Player PlayerObj;
     private AIPlayer AIPlayerObj;
-
     private bool IsDrag;
+    public bool IsDragObj { get { return IsDrag; } }
 
     private void Start()
     {
@@ -29,10 +29,10 @@ public class JoystickBase : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     private void Update()
     {
-        if (IsDrag)
-        {
-            PlayerObj.transform.Translate(new Vector3(InputVector.x, 0, InputVector.y) * Time.deltaTime * 2); // 테스트
-        }
+        //if (IsDrag)
+        //{
+        //    PlayerObj.transform.Translate(new Vector3(InputVector.x, 0, InputVector.y) * Time.deltaTime * 2); // 테스트
+        //}
          
     }
 

@@ -63,7 +63,7 @@ public class Player : CharacterBase
         if (NowXp >= NextXp)
         {
             // ·¹º§¾÷
-            UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
+            UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
             SetLevelUp(++Nowlevel, box);
             if (UiMiniInfoBox != null)
             {

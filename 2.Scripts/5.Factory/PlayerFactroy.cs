@@ -12,8 +12,8 @@ public class PlayerFactroy : ObjFatory
         ePLAYERTYPE type = (ePLAYERTYPE)_CharIndex;
         GameObject PlayerGameObj;
         GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
-        PlayerGameObj = GameObject.Find("PlayerStart");
-        PlayerGameObj = Object.Instantiate(prefab, PlayerGameObj.transform.position, PlayerGameObj.transform.rotation);
+        GameObject PlayerTransform = GameObject.Find("PlayerStart");
+        PlayerGameObj = Object.Instantiate(prefab, PlayerTransform.transform.position, PlayerTransform.transform.rotation);
         switch (type)
         {
             case ePLAYERTYPE.ePLAYERTYPE_GUNNER:

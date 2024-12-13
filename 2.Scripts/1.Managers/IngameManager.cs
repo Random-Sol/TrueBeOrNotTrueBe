@@ -66,7 +66,7 @@ public class IngameManager : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.M))
         {
-            UIMiniMapWnd wnd = Shared.UIManager.Get<UIMiniMapWnd>(InGameUIName.MiniMapWindow);
+            UIMiniMapWnd wnd = Shared.UIManager.Get<UIMiniMapWnd>(eINGAMEUINAME.eINGAMEUINAME_MINIMAPWINDOW);
             if (wnd.gameObject.activeSelf)
             {
                 wnd.Close();
@@ -75,7 +75,7 @@ public class IngameManager : MonoBehaviour
             {
                 wnd.Open(StageName);
             }
-            Shared.UIManager.Get<UIMiniMapWnd>(InGameUIName.MiniMapWindow);
+            Shared.UIManager.Get<UIMiniMapWnd>(eINGAMEUINAME.eINGAMEUINAME_MINIMAPWINDOW);
         }
     }
 
@@ -163,10 +163,10 @@ public class IngameManager : MonoBehaviour
         Player.ActionCamaraObject = Camera.main.GetComponent<ActionCamaraObj>();
         GameObject go = GameObject.FindGameObjectWithTag("CameraPositionList");
 
-        UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
+        UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
         Player.ActionCamaraObject.SetPositions(go.transform);
-        UiStateMsgBox = Shared.UIManager.Get<UIStateMessageBox>(InGameUIName.StateMessageBox);
-        UiTimer = Shared.UIManager.Get<UITimerBox>(InGameUIName.TimerBox);
+        UiStateMsgBox = Shared.UIManager.Get<UIStateMessageBox>(eINGAMEUINAME.eINGAMEUINAME_STATEMESSAGEBOX);
+        UiTimer = Shared.UIManager.Get<UITimerBox>(eINGAMEUINAME.eINGAMEUINAME_TIMERBOX);
 
 
         // 테스트
@@ -208,7 +208,7 @@ public class IngameManager : MonoBehaviour
     {
         NowGameState = eINGAMESTATE.eINGAMESTATE_PLAY;
         //
-        UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
+        UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
         Player.InitSetData("홍길동", 1, box);
         //
 

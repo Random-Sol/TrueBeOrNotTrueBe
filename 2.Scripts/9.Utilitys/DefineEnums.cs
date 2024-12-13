@@ -78,7 +78,7 @@ namespace DefineEnums
         StateMessageBox,
         TimerBox,
         UIPaused,
-
+        JoystickController,
 
         window,
         MiniMapWindow,
@@ -99,6 +99,7 @@ namespace DefineEnums
         Effect,
         Character,
         UI,
+
     }
 
     public enum EffectType
@@ -116,10 +117,11 @@ namespace DefineEnums
         eINGAMEUINAME_MINIINFOBOX,
         eINGAMEUINAME_STATEMESSAGEBOX,
         eINGAMEUINAME_TIMERBOX,
+        eINGAMEUINAME_UIPAUSED,
+        eINGAMEUINAME_JOYSTICKCONTROLLER,
 
         eINGAMEUINAME_WINDOW,
         eINGAMEUINAME_MINIMAPWINDOW,
-        eINGAMEUINAME_UIPAUSED,
 
         eINGAMEUINAME_MAXCOUNT,
     }
@@ -138,6 +140,7 @@ namespace DefineEnums
         eRECPREFABTYPE_EFFECT,
         eRECPREFABTYPE_CHARACTER,
         eRECPREFABTYPE_UI,
+        eRECPREFABTYPE_WEAPON,
     }
 
     public enum eEFFECTTYPE
@@ -186,6 +189,5 @@ namespace DefineEnums
 
         MAX_COUNT
     }
-
 
 }

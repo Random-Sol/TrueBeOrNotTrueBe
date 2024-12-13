@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static AIBase;
 
-public class HandGun : IWeapon 
+public class HandGun : IWeapon  // À§Ä¡ hand_r
 {
 
     private float ReloadTime = 1f;
@@ -20,7 +20,7 @@ public class HandGun : IWeapon
     {
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
-        UIMiniInfoBox = Shared.SharedUIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox);
+        UIMiniInfoBox = Shared.SharedUIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
         MaxBulletCount = 12;
         NowBulletCount = MaxBulletCount;
         attackDistance = 100;
@@ -30,21 +30,6 @@ public class HandGun : IWeapon
     public void WeaponAttack()
     {
         Shootting();
-    }
-
-    public void GetDamage(int _Damage)
-    {
-        int finalDam = _Damage - PlayerObj.FinishedDefence;
-        finalDam = (finalDam <= 0) ? 1 : finalDam;
-        PlayerObj.CharNowHP -= finalDam;
-        if (PlayerObj.CharNowHP <= 0)
-        {
-            PlayerObj.CharNowHP = 0;
-            PlayerObj.IsDead = true;
-            //GetComponent<CapsuleCollider>().enabled = false;
-            Debug.Log("YOU DIE");
-        }
-        UIMiniInfoBox.SetHpRate(PlayerObj.HpRate);
     }
 
     public void Shootting()
