@@ -7,16 +7,24 @@ public class StrikeDetectSensor : MonoBehaviour
 {
     [SerializeField] eHITPOSTYPE Type;
 
-    AIMonster OwnerObj;
+    AIMonster AIMonsterObj;
+    AIPlayer AIPlayerObj;
+
+    public eHITPOSTYPE HitType
+    {  get { return Type; } }
 
     public void InitSet(AIMonster _Obj)
     {
-        OwnerObj = _Obj;
+        AIMonsterObj = _Obj;
+    }
+    public void Initset(AIPlayer _Obj)
+    {
+        AIPlayerObj = _Obj;
     }
 
     public void TouchTheSensor(int _Damage, Transform _Target)
     {
-        OwnerObj.Hitting(Type, _Damage, _Target);
+        AIMonsterObj.Hitting(Type, _Damage, _Target);
     }
 
     public void DisableTrigger()

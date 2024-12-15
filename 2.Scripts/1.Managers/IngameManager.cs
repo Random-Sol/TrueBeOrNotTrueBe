@@ -148,10 +148,7 @@ public class IngameManager : MonoBehaviour
         PlayerGameObj = playerFactroy.CreateObj(1,"");
         Player = PlayerGameObj.GetComponent<Player>();
         AIPlayer = PlayerGameObj.GetComponent<AIPlayer>();
-        if (AIPlayer != null)
-        {
-            AIPlayer.Init();
-        }
+        
 
         //GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
         //GameObject go = GameObject.FindGameObjectWithTag("PlayerStart");
@@ -210,6 +207,10 @@ public class IngameManager : MonoBehaviour
         //
         UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
         Player.InitSetData("ȫ�浿", 1, box);
+        if (AIPlayer != null)
+        {
+            AIPlayer.Init();
+        }
         //
 
         UiStateMsgBox.Close();

@@ -18,11 +18,15 @@ public class AIPlayer : AIBase
     float AttactDistance = 100;
     float CurrentSpeed = 1f;
     private Vector3 Movement;
-    bool IsRun;
-    bool IsJumping;
+    public int WeaponDamage;
+    public bool IsJumping;
+    public bool IsAttack { get; set; }
+    public bool IsJump { get; set; }
+    public bool IsRun { get; set; }
 
     //참조정보
     UIMiniInfoBox UiMiniInfoBox;
+    WeaponManager WeaponManager;
     //
     JoystickBase Joystick;
     //
@@ -33,17 +37,15 @@ public class AIPlayer : AIBase
     int MaxBulletCount = 12;
     float PassReloadTime;
     int NowBulletCount;
-    public WeaponManager WeaponManager;
+    
+
+
 
     private void Start()
     {
         //Init();
-        WeaponManager = new WeaponManager();
+        
         Joystick = Shared.SharedUIManager.Joystick;
-        //
-        WeaponManager.SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_SWORD);
-        //
-
     }
 
     void Update()
@@ -58,7 +60,7 @@ public class AIPlayer : AIBase
             return;
         }
 
-        WeaponManager.WeaponAttack();
+        
         //Shootting();
         float CameraY = Input.GetAxisRaw("Horizontal");
         transform.Rotate(0, RotY * CameraY * Time.deltaTime, 0);
@@ -78,7 +80,6 @@ public class AIPlayer : AIBase
             return;
         }
 
-
         Move();
     }
 
@@ -86,26 +87,27 @@ public class AIPlayer : AIBase
     {
         //Vector2 moveInput = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")); // 이동 방향키 입력값 (수평 방향, 수직 방향)
         //IsWalk = (moveInput.magnitude != 0); // 이동 방향키 입력 판정 (0보다 크면 입력 발생)
-        if (Input.GetKey(KeyCode.LeftShift))
-        {
-            IsRun = true;
-        }
-        else
-        {
-            IsRun = false;
-        }
+        //if (Input.GetKey(KeyCode.LeftShift))
+        //{
+        //    IsRun = true;
+        //}
+        //else
+        //{
+        //    IsRun = false;
+        //}
         //Debug.Log(Joystick.IsDragObj);
 
-        if (Joystick.IsDragObj)
-        {
-            PlayerObj.transform.Translate(new Vector3(Joystick.InputVector.x, 0, Joystick.InputVector.y) * Time.deltaTime * 2); // 테스트
-        }
 
         AniController.SetBool("IsRun", IsRun); // 애니메이션 세팅
         CurrentSpeed = IsRun ? RunSpeed : WalkSpeed;
         float mz = (Input.GetAxisRaw("Vertical"));
         transform.Translate(Vector3.forward * mz * CurrentSpeed * Time.deltaTime);
-
+        
+        if (Joystick.IsDragObj)
+        {
+            Debug.Log(IsRun);
+            PlayerObj.transform.Translate(new Vector3(Joystick.InputVector.x, 0, Joystick.InputVector.y) * Time.deltaTime * CurrentSpeed); // 테스트
+        }
 
         if (Input.GetButton("Horizontal") || Input.GetButton("Vertical") || Joystick.InputVector.x != 0)
         {
@@ -115,6 +117,7 @@ public class AIPlayer : AIBase
             }
             else
             {
+                Debug.Log("이게왜 들어와");
                 ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
             }
         }
@@ -140,6 +143,16 @@ public class AIPlayer : AIBase
         Shared.SharedUIManager.IsPaused = true;
         PlayerObj.IsDead = false;
         IsJumping = false;
+        IsAttack = false;
+        IsRun = false;
+        IsJump = false;
+
+        WeaponManager = PlayerObj.PlayerWeaponManager;
+        Debug.Log(WeaponManager);
+        //
+        WeaponManager.SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_SWORD);
+        WeaponDamage = WeaponManager.Att;
+        //
         Debug.Log(object.ReferenceEquals(this, Shared.SharedIngameManager.AIPlayerObj));
         Debug.Log(PlayerObj.IsDead);
 
@@ -162,82 +175,12 @@ public class AIPlayer : AIBase
 
         ConversionCondition();
 
-        //switch (NowAniType)
-        //{
-        //    case eANITYPECHAR.eANITYPECHAR_IDLE:
-        //        Idle();
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_WALK:
-        //        Walk();
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_RUN:
-        //        Run();
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_ATTACK:
-        //        Attack();
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_RELOAD:
-        //        Reload();
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_JUMP:
-        //        Jump();
-        //        break;
-        //    case eANITYPECHAR.eANITYPECHAR_DEATH:
-        //        Death();
-        //        break;
-        //}
 
-        //ChangeAniStateFromType(NowAniType);
     }
-    //protected override void Idle()
-    //{
-    //    if (Input.GetButtonDown("Fire1"))
-    //    {
-    //        ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
-    //    }
-    //    else if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
-    //    {
-    //        if (CurrentSpeed < 3)
-    //        {
-    //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
-    //        }
-    //        else
-    //        {
-    //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
-    //        }
-    //    }
-    //    else if (Input.GetKeyDown(KeyCode.Space) && !IsJumping)
-    //    {
-    //        ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_JUMP);
-    //    }
-    //}
-    //protected override void Walk()
-    //{
-    //    if (Input.GetButtonDown("Fire1"))
-    //    {
-    //        ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
-    //    }
-    //    else if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
-    //    {
-    //        if (CurrentSpeed > 3)
-    //        {
-    //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
-    //        }
-    //    }
-    //}
-    //protected override void Run()
-    //{
-    //    if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
-    //    {
-    //        if (CurrentSpeed < 3)
-    //        {
-    //            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
-    //        }
-    //    }
-    //}
 
     protected override void Attack()
     {
+
         switch (WeaponManager.NowWeaPonType)
         {
             case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
@@ -255,17 +198,10 @@ public class AIPlayer : AIBase
                 }
                 break;
         }
-
         
+
     }
 
-    //protected override void Reload()
-    //{
-    //    if (!IsReload)
-    //    {
-    //        ChangeAniStateFromType(NowAniType);
-    //    }
-    //}
 
     protected void ConversionCondition()
     {
@@ -273,19 +209,21 @@ public class AIPlayer : AIBase
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_IDLE);
         }
-        if (Input.GetKeyDown(KeyCode.Space) && !IsJumping)
+        if ((Input.GetKeyDown(KeyCode.Space) || IsJump )&& !IsJumping)
         {
+            Debug.Log(IsJump);
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_JUMP);
             Jump();
+            IsJump = false;
         }
-        if (Input.GetButtonDown("Fire1"))
+        if (/*Input.GetButtonDown("Fire1") ||*/ IsAttack)
         {
+            Debug.Log(IsAttack);
+            WeaponManager.WeaponAttack();
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
+            IsAttack = false;
         }
-        else if (Input.GetKeyDown(KeyCode.Space) && !IsJumping)
-        {
-            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_JUMP);
-        }
+
         //else if (Input.GetButton("Horizontal") || Input.GetButton("Vertical"))
         //{
         //    if (CurrentSpeed < 3)
@@ -416,7 +354,7 @@ public class AIPlayer : AIBase
         {
             PlayerObj.ActionCamaraObject.StartHitShake(1);
             DamageDetectZone enemy = _Other.GetComponent<DamageDetectZone>();
-            Hitting(enemy._finishedDamage);
+            Hitting(enemy.MonsterFinishedDamage);
         }
     }
 
@@ -425,7 +363,7 @@ public class AIPlayer : AIBase
         if (_Other.gameObject.layer == LayerMask.NameToLayer("Map"))
         {
             IsJumping = false;
-            ChangeAniStateFromType(CurrentSpeed < 3 ? eANITYPECHAR.eANITYPECHAR_WALK : eANITYPECHAR.eANITYPECHAR_RUN);
+            //ChangeAniStateFromType(CurrentSpeed < 3 ? eANITYPECHAR.eANITYPECHAR_WALK : eANITYPECHAR.eANITYPECHAR_RUN);
         }
     }
 }

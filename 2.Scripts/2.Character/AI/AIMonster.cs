@@ -19,6 +19,7 @@ public class AIMonster : AIBase
     // 참조
     protected Transform TargetPlayer;
     protected NavMeshAgent NavAgent;
+    protected Rigidbody MonsterRigidbody;
 
     // 정보
     protected bool IsHead;
@@ -36,8 +37,10 @@ public class AIMonster : AIBase
         MonsterObj = GetComponent<Monster>();
         AniController = GetComponent<Animator>();
         NavAgent = GetComponent<NavMeshAgent>();
+        MonsterRigidbody = GetComponent<Rigidbody>();
+        //
         agent = NavAgent;
-
+        //
     }
 
     public virtual void Hitting(eHITPOSTYPE _Hitpos, int _Damage, Transform _Target)
@@ -244,9 +247,18 @@ public class AIMonster : AIBase
     }
     protected override void Death()
     {
-        AniController.SetTrigger("DeadAct" );
+        AniController.SetTrigger("DeadAct");
         NavAgent.enabled = false;
-        MonsterObj.IsDead = false;
+        MonsterObj.IsDead = true;
+    }
+    private void OnTriggerEnter(Collider _Other)
+    {
+        if (_Other.CompareTag("WeaponDamageZone"))
+        {
+            Debug.Log(Shared.SharedIngameManager.PlayerObj.FinishedDamage);
+            Hitting(eHITPOSTYPE.HITPOSTYPE_BODY, Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
+            this.NavAgent.velocity = Vector3.zero;
+        }
     }
 }
 // https://daekyoulibrary.tistory.com/entry/Unity-3D-%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98-%EB%A3%A8%ED%8A%B8-%EB%AA%A8%EC%85%98Root-Motion%EC%9D%B4-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%BCTransform-%EA%B0%92%EC%9D%84-%EB%B3%80%EA%B2%BD-%EC%8B%9C%ED%82%A4%EB%A9%B0-%EB%B0%9C%EC%83%9D%ED%95%9C-%EB%B2%84%EA%B7%B8

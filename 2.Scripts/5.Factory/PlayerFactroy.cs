@@ -24,4 +24,14 @@ public class PlayerFactroy : ObjFatory
         }
         return PlayerGameObj;
     }
+
+    public override void SetObject(GameObject _Obj, int _Index, int _Count = 1)
+    {
+
+    }
+
+    public override GameObject GetObject(string _Name, int _Index)
+    {
+        return null; 
+    }
 }

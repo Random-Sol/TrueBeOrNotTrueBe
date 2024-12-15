@@ -31,7 +31,8 @@ public class Player : CharacterBase
     UIMiniInfoBox UiMiniInfoBox;
     UIPaused UIPaused;
     ActionCamaraObj ActCam;
-
+    WeaponManager WeaponManagerObj;
+    AIPlayer AIPlayerObj;
 
     // 무기관련
     float ReloadTime = 3f;
@@ -42,10 +43,10 @@ public class Player : CharacterBase
     bool IsEnd;
 
     public ActionCamaraObj ActionCamaraObject { get { return ActCam; } set { ActCam = value; } }
-
+    public WeaponManager PlayerWeaponManager { get { return WeaponManagerObj; } }
     public override float HpRate { get { return (float)NowHP / Hp; } }
     public override string MyName { get { return Name; } }
-    public override int FinishedDamage { get { return Atk; } }
+    public override int FinishedDamage { get { return Atk + AIPlayerObj.WeaponDamage; } }
     public override int FinishedDefence { get { return Def; } }
 
     public override int CharNowHP  { get { return NowHP; } set {NowHP = value; } }
@@ -79,7 +80,7 @@ public class Player : CharacterBase
             }
         }
     }
-
+    
     public void InitSetData(string _Name, int _Level, UIMiniInfoBox _InfoBox)
     {
         Level = _Level;
@@ -91,7 +92,10 @@ public class Player : CharacterBase
         NextXp = Shared.SharedTableManager.LevelUp.Get(_Level + 1).Exp;
 
         InitStart(_Name, att, def, NowHP);
-        
+        //
+        WeaponManagerObj = new WeaponManager();
+        AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
+        //
         ActCam = Camera.main.GetComponent<ActionCamaraObj>();
 
         UiMiniInfoBox = _InfoBox;
@@ -132,6 +136,11 @@ public class Player : CharacterBase
 
         Shared.IngameManager.PlayGame();
         yield return null;
+    }
+
+    public void SetWeaponDamage()
+    {
+        Atk += WeaponManagerObj.Att;
     }
 }
 

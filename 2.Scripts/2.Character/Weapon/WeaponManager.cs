@@ -17,9 +17,8 @@ public class WeaponManager
     private IWeapon[] Weapons;
     public IWeapon Weapon;     // 접근점
     public eWEAPONTYPE NowWeaPonType;
-
-    private BoxCollider meleeArea;
-
+    public int Att;
+    WeaponFactory weaponFactoryObj;
     public WeaponManager()
     {
         Weapons = new IWeapon[]
@@ -28,6 +27,7 @@ public class WeaponManager
             new Sword(),
         };
         Weapon = Weapons[(int)eWEAPONTYPE.eWEAPONTYPE_HANDGUN]; // 무기의
+        weaponFactoryObj = new WeaponFactory();
     }
 
     public void SetWeaponType(eWEAPONTYPE _WeaponType)
@@ -39,29 +39,20 @@ public class WeaponManager
         //{
         //    Destroy(component);
         //}
-
-
-        GameObject WeaponObj = null;
-
+        int index = (int)_WeaponType + 1; // +1은 프리펩의 인덱스는 1부터시작하기때문
         switch (_WeaponType)
         {
             case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
                 NowWeaPonType = eWEAPONTYPE.eWEAPONTYPE_HANDGUN;
                 Weapon = Weapons[(int)eWEAPONTYPE.eWEAPONTYPE_HANDGUN];
-                WeaponObj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponPrefab.Get((int)eWEAPONTYPE.eWEAPONTYPE_HANDGUN + 1).PrefabName);
-                
                 break;
             case eWEAPONTYPE.eWEAPONTYPE_SWORD:
                 NowWeaPonType = eWEAPONTYPE.eWEAPONTYPE_SWORD;
                 Weapon = Weapons[(int)eWEAPONTYPE.eWEAPONTYPE_SWORD];
-                WeaponObj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponPrefab.Get((int)eWEAPONTYPE.eWEAPONTYPE_SWORD + 1).PrefabName);
-                meleeArea = WeaponObj.GetComponent<BoxCollider>();
                 break;
         }
-
-        GameObject go = GameObject.Find("hand_r");
-        go = Object.Instantiate(WeaponObj, go.transform);
-
+        weaponFactoryObj.CreateObj(index, Shared.SharedTableManager.WeaponPrefab.Get(index).PrefabName);
+        Att = Shared.SharedTableManager.WeaponPrefab.Get(index).Att;
     }
 
     //public void ChangeHandGun()
@@ -77,8 +68,8 @@ public class WeaponManager
 
     public void WeaponAttack()
     {
-
         Weapon.WeaponAttack();
+
     }
 
 

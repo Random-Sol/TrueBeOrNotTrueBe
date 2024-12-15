@@ -49,6 +49,7 @@ public class JoystickBase : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     public void OnEndDrag(PointerEventData _EventData) // 드래그 끝날때
     {
         IsDrag = false;
+        InputVector = Vector3.zero;
         HandleTransform.anchoredPosition = Vector2.zero;  // 놓을때 0,0으로 
     }
 

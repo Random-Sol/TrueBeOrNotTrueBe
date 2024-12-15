@@ -2,29 +2,31 @@ using DefineEnums;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class Sword : IWeapon
 {
     private AIPlayer AIPlayerObj;
     private Player PlayerObj;
     private UIMiniInfoBox UIMiniInfoBox;
+    private BoxCollider BoxCollider;
 
     public Sword()
     {
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
         UIMiniInfoBox = Shared.SharedUIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
-
+        
     }
 
     public void WeaponAttack()
     {
-        if (Input.GetButtonDown("Fire1"))
+        if (BoxCollider == null)
         {
-
-
-
+            BoxCollider = GameObject.Find("Sword(Clone)").gameObject.GetComponent<BoxCollider>();
         }
+        Shared.SharedIngameManager.StartCoroutine(Swing());
+        Shared.SharedIngameManager.StopCoroutine(Swing());
     }
 
 
@@ -34,4 +36,17 @@ public class Sword : IWeapon
         GameObject go = Object.Instantiate(prefab, _Point, Quaternion.identity);
         Object.Destroy(go, 2);
     }
+
+    IEnumerator Swing()
+    {
+        yield return new WaitForSeconds(0.1f); // 0.1 초 대기
+        BoxCollider.enabled = true;
+
+        //2
+        yield return new WaitForSeconds(1f); // 1 초 대기
+        BoxCollider.enabled = false;
+
+    }
+
 }
+

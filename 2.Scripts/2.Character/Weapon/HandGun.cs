@@ -29,11 +29,6 @@ public class HandGun : IWeapon  // À§Ä¡ hand_r
 
     public void WeaponAttack()
     {
-        Shootting();
-    }
-
-    public void Shootting()
-    {
         if (!AIPlayerObj.IsReload)
         {
             if (Input.GetButtonDown("Fire1"))

@@ -51,7 +51,7 @@ public class MonsterFactroy : ObjFatory
         return index;
     }
 
-    public void SetObject(GameObject _Obj, int _Index, int _Count = 1)
+    public override void SetObject(GameObject _Obj, int _Index, int _Count = 1)
     {
 
         for (int i = 0; i < _Count; i++)
@@ -68,7 +68,7 @@ public class MonsterFactroy : ObjFatory
         }
     }
 
-    public GameObject GetObject(string _Name, int _Index)
+    public override GameObject GetObject(string _Name, int _Index)
     {
         if (EnemyManager == null)
         {

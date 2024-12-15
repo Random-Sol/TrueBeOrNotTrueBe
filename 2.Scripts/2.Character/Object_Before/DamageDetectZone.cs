@@ -5,14 +5,22 @@ using UnityEngine;
 public class DamageDetectZone : MonoBehaviour
 {
     BoxCollider ZoneRange;
-    Monster OwnerObj;
+    Monster MonsterObj;
+    Player PlayerObj;
 
-    public int _finishedDamage { get { return OwnerObj.FinishedDamage; } }
-
+    public int MonsterFinishedDamage { get { return MonsterObj.FinishedDamage; } }
+    public int PlayerFinishedDamage { get { return PlayerObj.FinishedDamage; } }
     public void IniteSet(Monster _Owner)
     {
-        OwnerObj = _Owner;
+        MonsterObj = _Owner;
         ZoneRange = GetComponent<BoxCollider>();
+    }
+
+    public void IniteSet(Player _Owner, BoxCollider _Zone)
+    {
+        PlayerObj = _Owner;
+        ZoneRange = _Zone;
+
     }
 
     public void ZoneOnOff(bool IsOn)
