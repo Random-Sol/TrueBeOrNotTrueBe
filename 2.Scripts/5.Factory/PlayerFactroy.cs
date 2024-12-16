@@ -2,6 +2,7 @@ using DefineEnums;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Photon.Pun;
 
 public class PlayerFactroy : ObjFatory
 {
@@ -13,7 +14,8 @@ public class PlayerFactroy : ObjFatory
         GameObject PlayerGameObj;
         GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
         GameObject PlayerTransform = GameObject.Find("PlayerStart");
-        PlayerGameObj = Object.Instantiate(prefab, PlayerTransform.transform.position, PlayerTransform.transform.rotation);
+        //PlayerGameObj = Object.Instantiate(prefab, PlayerTransform.transform.position, PlayerTransform.transform.rotation);
+        PlayerGameObj = PhotonNetwork.Instantiate("Player", PlayerTransform.transform.position, PlayerTransform.transform.rotation);
         switch (type)
         {
             case ePLAYERTYPE.ePLAYERTYPE_GUNNER:

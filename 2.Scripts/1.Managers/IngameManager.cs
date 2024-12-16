@@ -4,6 +4,7 @@ using UnityEngine;
 using DefineEnums;
 using System.Threading;
 using static UnityEngine.ParticleSystem;
+using Photon.Pun;
 
 
 public class IngameManager : MonoBehaviour
@@ -23,6 +24,7 @@ public class IngameManager : MonoBehaviour
     Player Player;
     AIPlayer AIPlayer;
     ActionCamaraObj ActionCamera;
+    PhotonView PlayerPhotonView;
 
     // UI
     UIStateMessageBox UiStateMsgBox;
@@ -33,6 +35,7 @@ public class IngameManager : MonoBehaviour
 
     public Player PlayerObj { get { return Player; } }
     public AIPlayer AIPlayerObj { get { return AIPlayer; } }
+    public PhotonView PlayerPhotonViewObj { get { return PlayerPhotonView; } }
     public eINGAMESTATE CurrentState { get { return NowGameState; } }
 
     void Awake()
@@ -148,7 +151,8 @@ public class IngameManager : MonoBehaviour
         PlayerGameObj = playerFactroy.CreateObj(1,"");
         Player = PlayerGameObj.GetComponent<Player>();
         AIPlayer = PlayerGameObj.GetComponent<AIPlayer>();
-        
+        PlayerPhotonView = PlayerGameObj.GetComponent<PhotonView>();
+
 
         //GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
         //GameObject go = GameObject.FindGameObjectWithTag("PlayerStart");

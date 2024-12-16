@@ -1,4 +1,5 @@
 using DefineEnums;
+using Photon.Pun;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
@@ -33,6 +34,7 @@ public class Player : CharacterBase
     ActionCamaraObj ActCam;
     WeaponManager WeaponManagerObj;
     AIPlayer AIPlayerObj;
+    PhotonView PlayerPhotonView;
 
     // 무기관련
     float ReloadTime = 3f;
@@ -53,8 +55,14 @@ public class Player : CharacterBase
 
     public float XpRate { get { return (float)NowXp / (NextXp - PreXp); } }
 
-    void Update() // fixed로 바꾸면 클릭했을때 입력이 6번씩됨 왜?
+    void Start() // fixed로 바꾸면 클릭했을때 입력이 6번씩됨 왜?
     {
+        //PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
+
+        //if (PlayerPhotonView.IsMine == true)
+        //{
+        //    ActCam.gameObject.SetActive(true); // 이거 안하면 카메라가 여러개 인식되서 화면이 이상해짐 그래서 꺼두고 다시 켜야한다.
+        //}
     }
 
 

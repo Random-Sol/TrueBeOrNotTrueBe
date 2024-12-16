@@ -39,7 +39,7 @@ public class Sword : IWeapon
 
     IEnumerator Swing()
     {
-        yield return new WaitForSeconds(0.1f); // 0.1 초 대기
+        yield return new WaitForSeconds(0.1f); // 0.2 초 대기
         BoxCollider.enabled = true;
 
         //2

@@ -5,6 +5,7 @@ using DefineEnums;
 using Unity.VisualScripting;
 using static UnityEngine.GraphicsBuffer;
 using UnityEngine.UIElements;
+using Photon.Pun;
 
 public class ActionCamaraObj : MonoBehaviour
 {
@@ -30,6 +31,7 @@ public class ActionCamaraObj : MonoBehaviour
     Vector3 TargetPos;
     Vector3 TargetRot;
     Player PlayerObj;
+    PhotonView PlayerPhotonView;
 
     public Camera MyCam { get { return GetComponent<Camera>(); } }
 
@@ -41,10 +43,16 @@ public class ActionCamaraObj : MonoBehaviour
         RotSpeed = 60f;
         CamDistance = 2f;
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
+        PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
     }
 
     private void Update() // fixed는 동기화하는곳에서 쓰는것이 좋다.
     {
+        if (PlayerPhotonView.IsMine == false)
+        {
+            return;
+        }
+
         if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_MAPEXAMINECAMERA)
         {
             if (IsTakeTurn) // 한바퀴돌면 트루 천천히 내려간뒤 플레이어 보는방향으로 간다음 래디게임으로 넘어간다. 팁 

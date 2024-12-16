@@ -13,6 +13,12 @@ public static class Shared
     public static SoundManager SoundManager;
     public static TableDataBase TableDataBase;
     public static TableManager TableManager;
+    public static PhotonMgr PhotonMgr;
+
+    public static PhotonMgr SharedPhotonMgr
+    {
+        get { return PhotonMgr; }
+    }
 
     public static ResPoolManager SharedResPoolManager  // ΩÃ±€≈Ê Unity Ver
     {

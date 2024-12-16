@@ -1,4 +1,5 @@
 using DefineEnums;
+using Photon.Pun;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
@@ -27,6 +28,7 @@ public class AIPlayer : AIBase
     //참조정보
     UIMiniInfoBox UiMiniInfoBox;
     WeaponManager WeaponManager;
+    PhotonView PlayerPhotonView;
     //
     JoystickBase Joystick;
     //
@@ -50,6 +52,11 @@ public class AIPlayer : AIBase
 
     void Update()
     {
+        if (PlayerPhotonView.IsMine == false)
+        {
+            return;
+        }
+
         if (PlayerObj.IsDead || Shared.IngameManager.CurrentState != eINGAMESTATE.eINGAMESTATE_PLAY)
         {
             return;
@@ -117,7 +124,6 @@ public class AIPlayer : AIBase
             }
             else
             {
-                Debug.Log("이게왜 들어와");
                 ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);
             }
         }
@@ -135,6 +141,7 @@ public class AIPlayer : AIBase
 
     public override void Init()
     {
+        PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AniController = GetComponentInChildren<Animator>();
         PlayerRD = GetComponentInChildren<Rigidbody>();
@@ -143,14 +150,14 @@ public class AIPlayer : AIBase
         Shared.SharedUIManager.IsPaused = true;
         PlayerObj.IsDead = false;
         IsJumping = false;
-        IsAttack = false;
+        IsAttack = true;
         IsRun = false;
         IsJump = false;
 
         WeaponManager = PlayerObj.PlayerWeaponManager;
         Debug.Log(WeaponManager);
         //
-        WeaponManager.SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_SWORD);
+        WeaponManager.SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_HANDGUN);
         WeaponDamage = WeaponManager.Att;
         //
         Debug.Log(object.ReferenceEquals(this, Shared.SharedIngameManager.AIPlayerObj));
