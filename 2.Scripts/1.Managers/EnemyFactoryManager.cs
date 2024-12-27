@@ -28,8 +28,8 @@ public class EnemyFactoryManager : MonoBehaviour
     private void Start()
     {
         MonsterFactroyObj = new MonsterFactroy();
+        
     }
-
     
     void Update()
     {
@@ -43,6 +43,7 @@ public class EnemyFactoryManager : MonoBehaviour
     public void InitSet(int _Index)
     {
         SpawnObjIndex = _Index;
+        MonsterFactroyObj.EnemyManager = new List<GameObject> ();
         SpawnEnemys = new List<GameObject>();
         MonsterFactroyObj.WayPointList = new List<Vector3>();
         //string charName = Shared.SharedGameTableManager.Get(TableName.CharacterInfoTable).ToS(_Index, CharacterInfoTable.Index.PrefabName.ToString());
@@ -56,13 +57,18 @@ public class EnemyFactoryManager : MonoBehaviour
             MonsterFactroyObj.WayPointList.Add(root.GetChild(n).position);
         }
         IsEnable = true;
-
+        InitializeMonsterPool(Shared.SharedTableManager.MonsterInfo.Get((int)eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1).Index, 10);
+        InitializeMonsterPool(Shared.SharedTableManager.MonsterInfo.Get((int)eMONSTERTYPE.eMONSTERTYPE_MUTANT).Index, 1);
         //EnemyManager = new List<GameObject>();
         //SetObject(SpawnPrefab, 10, _Index);
     }
     
     void LateUpdate()
     {
+        if (Shared.IngameManager.CurrentState != eINGAMESTATE.eINGAMESTATE_PLAY)
+        {
+            return;
+        }
         if (SpawnEnemys.Count > 0)
         {
             for (int n = 0; n < SpawnEnemys.Count; n++)
@@ -78,39 +84,88 @@ public class EnemyFactoryManager : MonoBehaviour
 
     public void Spawnobj()
     {
-        if (MaximumSpawnCount > 0)
         {
-            if (SpawnEnemys.Count < LimitGenCount)
+            //if (MaximumSpawnCount > 0)
+            //{
+            //    if (SpawnEnemys.Count < LimitGenCount)
+            //    {
+            //        CheckTime += Time.deltaTime;
+            //        if (CheckTime >= DelaySpawnTime)
+            //        {
+            //            CheckTime = 0;
+            //            for (int n = 0; n < SimulataneousCount; n++)
+            //            {
+            //                GameObject monsterObj = MonsterFactroyObj.CreateObj(2, "");
+            //                Monster obj = monsterObj.GetComponent<Monster>();
+            //                SpawnEnemys.Add(monsterObj);
+            //                if (obj != null)
+            //                {
+            //                    obj.InitSetData(SpawnObjIndex, MonsterFactroyObj.Startindex, MonsterFactroyObj.WayPointList, RoammingType);
+            //                }
+            //                //GameObject go = GetObject(CharName);
+
+
+            //                MaximumSpawnCount--;
+            //                if (SpawnEnemys.Count >= LimitGenCount)
+            //                {
+            //                    break;
+            //                }
+            //            }
+
+            //        }
+            //    }
+            //}
+        }
+        if (MaximumSpawnCount > 0 && SpawnEnemys.Count < LimitGenCount)
+        {
+            Debug.Log(SpawnEnemys.Count);
+            CheckTime += Time.deltaTime;
+            if (CheckTime >= DelaySpawnTime)
             {
-                CheckTime += Time.deltaTime;
-                if (CheckTime >= DelaySpawnTime)
+                Debug.Log(DelaySpawnTime);
+                CheckTime = 0;
+                for (int n = 0; n < SimulataneousCount; n++)
                 {
-                    CheckTime = 0;
-                    for (int n = 0; n < SimulataneousCount; n++)
+                    int monsterIndex;
+                    string monsterName;
+
+                    // 10% 확률로 뮤탄트 소환, 90% 확률로 좀비 소환
+                    if (Random.value < 0.1f && !SpawnEnemys.Exists(monster => monster.GetComponent<Monster>()?.MonsterType == eMONSTERTYPE.eMONSTERTYPE_MUTANT)) //Exists 이 메서드는 리스트 내에 주어진 조건을 만족하는 요소가 하나라도 있는지 확인
                     {
-                        //int Startindex = StartingPoint();
-                        //GameObject go = Instantiate(SpawnPrefab, WayPointList[Startindex], transform.rotation);
-                        //Monster obj = go.GetComponent<Monster>();
-                        GameObject monsterObj = MonsterFactroyObj.CreateObj(2, "");
+                        monsterIndex = (int)eMONSTERTYPE.eMONSTERTYPE_MUTANT;
+                        monsterName = Shared.SharedTableManager.MonsterInfo.Get(monsterIndex).PrefabName;
+                    }
+                    else
+                    {
+                        monsterIndex = (int)eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1;
+                        monsterName = Shared.SharedTableManager.MonsterInfo.Get(monsterIndex).PrefabName;
+                    }
+                    Debug.Log(DelaySpawnTime);
+                    GameObject monsterObj = MonsterFactroyObj.CreateObj(monsterIndex, monsterName);
+                    if (monsterObj != null)
+                    {
                         Monster obj = monsterObj.GetComponent<Monster>();
                         SpawnEnemys.Add(monsterObj);
                         if (obj != null)
                         {
-                            obj.InitSetData(SpawnObjIndex, MonsterFactroyObj.Startindex, MonsterFactroyObj.WayPointList, RoammingType);
+                            obj.InitSetData(monsterIndex, MonsterFactroyObj.Startindex, MonsterFactroyObj.WayPointList, RoammingType);
                         }
-                        //GameObject go = GetObject(CharName);
-
-                        
                         MaximumSpawnCount--;
                         if (SpawnEnemys.Count >= LimitGenCount)
                         {
                             break;
                         }
                     }
-
                 }
             }
         }
+    }
+
+    public void InitializeMonsterPool(int monsterIndex, int count)
+    {
+        GameObject monsterPrefab = Shared.SharedResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(monsterIndex).PrefabName);
+        Debug.Log(monsterPrefab);
+        MonsterFactroyObj.SetObject(monsterPrefab, monsterIndex, count);
     }
 
     public void DestroySpawnObj()

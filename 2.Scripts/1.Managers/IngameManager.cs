@@ -46,13 +46,7 @@ public class IngameManager : MonoBehaviour
     
     void Start() // 
     {
-        //
-        Shared.ResPoolManager.LoadResource(eSCENENAME.eSCENENAME_INGAMESCENE);
-        Shared.UIManager.InitScene(); // 이게 Awake에 있어서 로드가 되지않아 오류가 있었음
-
-        InitializeGame(1);
         
-        //
 
     }
 
@@ -152,16 +146,10 @@ public class IngameManager : MonoBehaviour
         Player = PlayerGameObj.GetComponent<Player>();
         AIPlayer = PlayerGameObj.GetComponent<AIPlayer>();
         PlayerPhotonView = PlayerGameObj.GetComponent<PhotonView>();
-
-
-        //GameObject prefab = Shared.ResPoolManager.GetCharPrefab("Player");
-        //GameObject go = GameObject.FindGameObjectWithTag("PlayerStart");
-        //go = Instantiate(prefab, go.transform.position, go.transform.rotation);
-        //Player = go.GetComponent<Player>();
-        //AIPlayer = go.GetComponent<AIPlayer>();
-
+        PlayerGameObj.GetComponent<PhotonTransformView>();
 
         Player.ActionCamaraObject = Camera.main.GetComponent<ActionCamaraObj>();
+        //Camera.main.GetComponent<UIActionController>();
         GameObject go = GameObject.FindGameObjectWithTag("CameraPositionList");
 
         UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
@@ -169,6 +157,13 @@ public class IngameManager : MonoBehaviour
         UiStateMsgBox = Shared.UIManager.Get<UIStateMessageBox>(eINGAMEUINAME.eINGAMEUINAME_STATEMESSAGEBOX);
         UiTimer = Shared.UIManager.Get<UITimerBox>(eINGAMEUINAME.eINGAMEUINAME_TIMERBOX);
 
+        //
+        Player.InitSetData("홍길동", 1, box);
+        if (AIPlayer != null)
+        {
+            AIPlayer.Init();
+        }
+        //
 
         // 테스트
         //MapExamineCamera(); 카메라무빙하는거
@@ -208,14 +203,7 @@ public class IngameManager : MonoBehaviour
     public void PlayGame()
     {
         NowGameState = eINGAMESTATE.eINGAMESTATE_PLAY;
-        //
-        UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
-        Player.InitSetData("홍길동", 1, box);
-        if (AIPlayer != null)
-        {
-            AIPlayer.Init();
-        }
-        //
+        
 
         UiStateMsgBox.Close();
         CheckTime = 0;

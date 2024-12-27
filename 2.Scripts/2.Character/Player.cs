@@ -54,6 +54,7 @@ public class Player : CharacterBase
     public override int CharNowHP  { get { return NowHP; } set {NowHP = value; } }
 
     public float XpRate { get { return (float)NowXp / (NextXp - PreXp); } }
+    public bool IsManualCameraControl = false;
 
     void Start() // fixed로 바꾸면 클릭했을때 입력이 6번씩됨 왜?
     {

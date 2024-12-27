@@ -4,6 +4,7 @@ using UnityEngine;
 
 using Photon.Pun;
 using Photon.Realtime;
+using DefineEnums;
 
 public partial class PhotonMgr : MonoBehaviourPunCallbacks
 {
@@ -11,10 +12,17 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
     {
         if (null == _strRoom)
             return;
+        if (PhotonNetwork.CreateRoom(_strRoom) == true)
+        { 
+        }
+        else
+        {
+            PhotonNetwork.JoinRoom(_strRoom);
+        }
 
-        PhotonNetwork.CreateRoom(_strRoom);
 
         Debug.Log("CreateLobbyRoom = " + _strRoom);
+       
     }
 
     public void RandomLobbyRoom()
@@ -76,6 +84,7 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
 
             Debug.Log(" room = " + room.Name);
         }
+        
     }
 
     public override void OnJoinRoomFailed(short returnCode, string message)
@@ -110,19 +119,30 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
     //{
     //    PV.RPC("StartInGame", RpcTarget.All);
     //}
-
+   
     public override void OnJoinedRoom()//방을 정상적으로 만들면 호출되는곳
     {
         base.OnJoinedRoom();
 
         //UI ROOM 처리
+        
+        Debug.Log(" OnJoinedRoom" );
+        Shared.ResPoolManager.LoadResource(eSCENENAME.eSCENENAME_INGAMESCENE);
+        Shared.UIManager.InitScene(); 
+        Initset();
 
-        Debug.Log(" OnJoinedRoom ");
+
+        IsStart = true;
     }
 
 
-    //[PunRPC] // 
+    void Initset()
+    {
+        Shared.SharedIngameManager.InitializeGame(1);
+        Shared.SharedActionCamaraObj.Init();
+    }
     //public void LobbyRoomEntry()
     //{
     //}
 }
+//충돌타입 aabb obb

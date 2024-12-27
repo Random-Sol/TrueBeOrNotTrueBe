@@ -14,7 +14,15 @@ public static class Shared
     public static TableDataBase TableDataBase;
     public static TableManager TableManager;
     public static PhotonMgr PhotonMgr;
+    //
+    public static ActionCamaraObj ActionCamaraObj;
 
+    public static ActionCamaraObj SharedActionCamaraObj
+    {
+        get { return ActionCamaraObj; }
+    }
+
+    //
     public static PhotonMgr SharedPhotonMgr
     {
         get { return PhotonMgr; }

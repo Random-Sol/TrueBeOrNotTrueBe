@@ -35,7 +35,7 @@ public class Monster : CharacterBase
     public eROAMMINGTYPE MyRoamType { get; set; }
     int WaitSelectRate = 55;
     int NextIndex;
-
+    public eMONSTERTYPE MonsterType { get; set; }
     // ½ºÅÝ
     public int GiveXp { get; set; }
 
@@ -86,7 +86,9 @@ public class Monster : CharacterBase
             ZoneList.Add(zone);
         }
 
-        UiMiniStatWnd.InitData(Name);
+        UiMiniStatWnd.InitData(name);
+        Debug.Log(UiMiniStatWnd);
+        Debug.Log(name);
         UiMiniStatWnd.WindowVisible(false);
         IsDead = false;
     }

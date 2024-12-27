@@ -49,7 +49,6 @@ public class UIManager : MonoBehaviour
         if (go == null)
         {
             Debug.Log("UICamera가 없습니다.");
-
         }
         else
         {

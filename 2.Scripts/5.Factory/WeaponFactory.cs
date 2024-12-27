@@ -19,7 +19,7 @@ public class WeaponFactory : ObjFatory
                 break;
             case eWEAPONTYPE.eWEAPONTYPE_SWORD:
                 WeaponObj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponPrefab.Get(_CharIndex).PrefabName);
-                DamageDetectZone zone = WeaponObj.GetComponent<DamageDetectZone>();
+                DamageDetectZone zone = WeaponObj.GetComponentInChildren<DamageDetectZone>();
                 BoxCollider boxCollider = WeaponObj.GetComponent<BoxCollider>(); ;
                 zone.IniteSet(Shared.SharedIngameManager.PlayerObj, boxCollider);
                 break;

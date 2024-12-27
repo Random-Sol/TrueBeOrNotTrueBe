@@ -1,6 +1,7 @@
 using DefineEnums;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 
 public class MonsterFactroy : ObjFatory
@@ -14,13 +15,15 @@ public class MonsterFactroy : ObjFatory
     public eROAMMINGTYPE RoammingType;
     public int Startindex;
     public List<GameObject> EnemyManager;
+    public int EnemyCount;  
 
     public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1) // 필요한거 인덱스 이름 생성갯수
     {
         eMONSTERTYPE type = (eMONSTERTYPE)_CharIndex;
-        GameObject monsterObj = Shared.SharedResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
-        Startindex = StartingPoint();
-        MonsterGameObj = Object.Instantiate(monsterObj, WayPointList[Startindex], Quaternion.identity);
+        MonsterGameObj = SpawnEnemyObj(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
+        //GameObject monsterObj = Shared.SharedResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
+        //Startindex = StartingPoint();
+        //MonsterGameObj = Object.Instantiate(monsterObj, WayPointList[Startindex], Quaternion.identity);
         switch (type)
         {
             case eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1:
@@ -32,7 +35,7 @@ public class MonsterFactroy : ObjFatory
                 AIMonsterObj = MonsterGameObj.GetComponent<AIMutant>();
                 break;
         }
-
+        MonsterObj.MonsterType = type;
         return MonsterGameObj;
     }
 
@@ -50,25 +53,36 @@ public class MonsterFactroy : ObjFatory
         }
         return index;
     }
+    public GameObject SpawnEnemyObj(string monsterName)
+    {
+        GameObject enemy = GetObject(monsterName);
+        if (enemy != null)
+        {
+            enemy.SetActive(true);
+            EnemyCount = EnemyCount + 1;
+            // 필요한 경우 몬스터의 위치, 상태 등을 초기화
+        }
+        return enemy;
+    }
 
     public override void SetObject(GameObject _Obj, int _Index, int _Count = 1)
     {
-
         for (int i = 0; i < _Count; i++)
         {
             int Startindex = StartingPoint();
             GameObject obj = Object.Instantiate(_Obj, WayPointList[Startindex], Quaternion.identity);
             obj.transform.name = Shared.SharedTableManager.MonsterInfo.Get(_Index).PrefabName;      // 이름을 정한다
             obj.SetActive(false);                                                                   // 객체를 비활성화
-            EnemyManager.Add(obj);
+            EnemyManager.Add(obj);  // 리스트에 저장
+            
             Debug.Log(obj);
 
-            MonsterObj = obj.GetComponent<Monster>();
-            MonsterObj.InitSetData(_Index, Startindex, WayPointList, RoammingType);          // 리스트에 저장
+            //MonsterObj = obj.GetComponent<Monster>();
+            //MonsterObj.InitSetData(_Index, Startindex, WayPointList, RoammingType);         
         }
     }
 
-    public override GameObject GetObject(string _Name, int _Index)
+    public override GameObject GetObject(string _Name, int _Index = 1)
     {
         if (EnemyManager == null)
         {

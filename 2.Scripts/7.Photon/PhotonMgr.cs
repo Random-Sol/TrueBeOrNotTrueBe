@@ -7,15 +7,17 @@ using System;
 public partial class PhotonMgr : MonoBehaviourPunCallbacks
 {
     public PhotonView PV;
+    public bool IsStart { get; set; }
 
     private void Awake()
     {
-        if (Shared.SharedPhotonMgr == null)
+        if (Shared.PhotonMgr == null)
         {
             Shared.PhotonMgr = this;
 
             DontDestroyOnLoad(gameObject);
         }
+        IsStart = false;
 
         PhotonNetwork.GameVersion = "1.0.0";
         PhotonNetwork.SendRate = 20;//통신속도 나누기 1000
@@ -47,7 +49,9 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
 
         Debug.Log(" Photon OnJoinedLobby ");
         //
+        PhotonNetwork.NickName = "랜덤_" + UnityEngine.Random.Range(1, 100);
         CreateLobbyRoom("테스트");
+        
         //
 
     }

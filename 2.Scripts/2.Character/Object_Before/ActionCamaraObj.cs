@@ -35,7 +35,17 @@ public class ActionCamaraObj : MonoBehaviour
 
     public Camera MyCam { get { return GetComponent<Camera>(); } }
 
+    private void Awake()
+    {
+        if (Shared.ActionCamaraObj == null)
+            Shared.ActionCamaraObj = this;
+    }
     private void Start()
+    {
+        //Init();
+    }
+
+    public void Init()
     {
         IsShaking = false;
         IsTakeTurn = false;
@@ -45,14 +55,16 @@ public class ActionCamaraObj : MonoBehaviour
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
     }
-
     private void Update() // fixed는 동기화하는곳에서 쓰는것이 좋다.
     {
+        if (!Shared.SharedPhotonMgr.IsStart)
+        {
+            return;
+        }
         if (PlayerPhotonView.IsMine == false)
         {
             return;
         }
-
         if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_MAPEXAMINECAMERA)
         {
             if (IsTakeTurn) // 한바퀴돌면 트루 천천히 내려간뒤 플레이어 보는방향으로 간다음 래디게임으로 넘어간다. 팁 
@@ -86,8 +98,8 @@ public class ActionCamaraObj : MonoBehaviour
 
         if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_PLAY) // SRT 3D공간에서 계산한는순서
         {
-            Vector3 targetRotation = new Vector3(transform.rotation.eulerAngles.x, PlayerObj.transform.rotation.eulerAngles.y, 0);
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetRotation), RotSpeed * Time.deltaTime);
+            //Vector3 targetRotation = new Vector3(transform.rotation.eulerAngles.x, PlayerObj.transform.rotation.eulerAngles.y, 0);
+            //transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetRotation), RotSpeed * Time.deltaTime);
 
             Vector3 targetPosition = PlayerObj.transform.position - transform.forward * CamDistance + new Vector3(0, OffSetVector3.y, 0);
             transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * CamSpeed);

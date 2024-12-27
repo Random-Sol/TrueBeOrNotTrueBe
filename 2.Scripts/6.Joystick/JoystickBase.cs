@@ -16,7 +16,7 @@ public class JoystickBase : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     public Vector2 InputVector; 
     private Player PlayerObj;
     private AIPlayer AIPlayerObj;
-    private bool IsDrag;
+    private bool IsDrag;  //드래그 시작
     public bool IsDragObj { get { return IsDrag; } }
 
     private void Start()
@@ -57,7 +57,7 @@ public class JoystickBase : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     {
         IsDrag = true;
         Vector2 inputPos = _EventData.position - BackGroundTransform.anchoredPosition; // 위치 찾을때 컨트롤 오브젝트 기준으로  입력데이터 - background해서 중앙점이 0
-        Vector2 rangeDir = inputPos.magnitude < HandleRange ? inputPos : inputPos.normalized * HandleRange;
+        Vector2 rangeDir = inputPos.magnitude < HandleRange ? inputPos : inputPos.normalized * HandleRange;  // 레버 행동제한
 
         HandleTransform.anchoredPosition = rangeDir;
 

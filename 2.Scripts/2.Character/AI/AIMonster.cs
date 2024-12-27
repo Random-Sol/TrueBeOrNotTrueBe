@@ -1,6 +1,7 @@
 using DefineEnums;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using static UnityEngine.GraphicsBuffer;
@@ -20,6 +21,9 @@ public class AIMonster : AIBase
     protected Transform TargetPlayer;
     protected NavMeshAgent NavAgent;
     protected Rigidbody MonsterRigidbody;
+    private float TimetoReceiveDamage = 0.3f;
+    private float CheckTimetoReceiveDamage;
+
 
     // 정보
     protected bool IsHead;
@@ -52,7 +56,7 @@ public class AIMonster : AIBase
         }
         if (_Hitpos == eHITPOSTYPE.HITPOSTYPE_HEAD)
         {
-            finalDam += DefineUtility._criticalMagnificaiton;
+            finalDam += DefineEnums.DefineUtility._criticalMagnificaiton;
         }
         MonsterObj.CharNowHP -= ((finalDam -= MonsterObj.FinishedDamage) < 0) ? 1 : finalDam;
 
@@ -65,7 +69,7 @@ public class AIMonster : AIBase
             {
                 MonsterObj.SensorList[n].DisableTrigger();
             }
-            Destroy(gameObject, DefineUtility._timeDisapperBody);
+            Destroy(gameObject, DefineEnums.DefineUtility._timeDisapperBody);
             TargetPlayer.GetComponent<Player>().TakeXp(MonsterObj.GiveXp);
             Shared.IngameManager.AddKill();
             return;
@@ -93,6 +97,10 @@ public class AIMonster : AIBase
 
     public void EndAttack(int _Id)
     {
+        if (MonsterObj.IsDead)
+        {
+            return;
+        }
         MonsterObj.ZoneList[_Id].ZoneOnOff(false);
         if (Vector3.Distance(TargetPlayer.position, transform.position) <= AttackDistance)
         {
@@ -164,7 +172,7 @@ public class AIMonster : AIBase
         //{
         //    return;
         //}
-
+        CheckTimetoReceiveDamage += Time.deltaTime;
         if (TargetPlayer != null)
         {
             TargetPlayer.position = Shared.SharedIngameManager.PlayerObj.transform.position;
@@ -253,13 +261,19 @@ public class AIMonster : AIBase
     }
     private void OnTriggerEnter(Collider _Other)
     {
-        if (_Other.CompareTag("WeaponDamageZone"))
+        if (_Other.CompareTag("WeaponDamageZone") && (CheckTimetoReceiveDamage >= TimetoReceiveDamage))
         {
             Debug.Log(Shared.SharedIngameManager.PlayerObj.FinishedDamage);
-            Hitting(eHITPOSTYPE.HITPOSTYPE_BODY, Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
+
+            StrikeDetectSensor[] senser = this.MonsterObj.GetComponentsInChildren<StrikeDetectSensor>();
+            senser[(int)eHITPOSTYPE.HITPOSTYPE_BODY].TouchTheSensor(Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
+            //Hitting(eHITPOSTYPE.HITPOSTYPE_BODY, Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
             this.NavAgent.velocity = Vector3.zero;
+            //}
         }
     }
+
+  
 }
 // https://daekyoulibrary.tistory.com/entry/Unity-3D-%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98-%EB%A3%A8%ED%8A%B8-%EB%AA%A8%EC%85%98Root-Motion%EC%9D%B4-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%BCTransform-%EA%B0%92%EC%9D%84-%EB%B3%80%EA%B2%BD-%EC%8B%9C%ED%82%A4%EB%A9%B0-%EB%B0%9C%EC%83%9D%ED%95%9C-%EB%B2%84%EA%B7%B8
 // 애니메이션 끝난 후 자동으로 이동하던거 이거보고 고침

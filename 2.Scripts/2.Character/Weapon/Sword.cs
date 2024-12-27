@@ -23,7 +23,7 @@ public class Sword : IWeapon
     {
         if (BoxCollider == null)
         {
-            BoxCollider = GameObject.Find("Sword(Clone)").gameObject.GetComponent<BoxCollider>();
+            BoxCollider = GameObject.Find("Sword(Clone)/DamgeZone").gameObject.GetComponentInChildren<BoxCollider>();
         }
         Shared.SharedIngameManager.StartCoroutine(Swing());
         Shared.SharedIngameManager.StopCoroutine(Swing());
@@ -47,6 +47,7 @@ public class Sword : IWeapon
         BoxCollider.enabled = false;
 
     }
-
+    
 }
+
 
