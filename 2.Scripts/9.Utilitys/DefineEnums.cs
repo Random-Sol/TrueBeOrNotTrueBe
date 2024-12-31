@@ -85,14 +85,6 @@ namespace DefineEnums
 
         MaxCount,
     }
-    public enum TableName
-    {
-        ResEffectTable,
-        CharacterInfoTable,
-        LevelUPInfoTable,
-        UIPrefabTable,
-        StageInfoTalbe,
-    }
 
     public enum RecPrefabType
     {
@@ -119,20 +111,14 @@ namespace DefineEnums
         eINGAMEUINAME_TIMERBOX,
         eINGAMEUINAME_UIPAUSED,
         eINGAMEUINAME_JOYSTICKCONTROLLER,
+        eINGAMEUINAME_UIINVENTORTY,
+        eINGAMEUINAME_UIITEMSLOT,
+        eINGAMEUINAME_UIITEMINFOTEXT,
 
         eINGAMEUINAME_WINDOW,
         eINGAMEUINAME_MINIMAPWINDOW,
 
         eINGAMEUINAME_MAXCOUNT,
-    }
-
-    public enum eTABLENAME
-    {
-        eTABLENAME_RESEFFECTTABLE,
-        eTABLENAME_CHARACTERINFOTABLE,
-        eTABLENAME_LEVELUPINFOTABLE,
-        eTABLENAME_UIPREFABTABLE,
-        eTABLENAME_STAGEINFOTALBE,
     }
 
     public enum eRECPREFABTYPE
@@ -167,12 +153,13 @@ namespace DefineEnums
         eCHARACTER_END
     }
 
-    public enum eITEM
+    public enum eITEMTYPE
     {
-        eITEM_NORMAL,
-        eITEM_EQUIP,
-        eITEM_QUEST,
-        eITEM_END,
+        eITEMTYPE_ALL,
+        eITEMTYPE_WEAPON,
+        eITEMTYPE_CONSUMPTION,
+        eITEMTYPE_ETC,
+        eITEMTYPE_END,
     }
 
     public enum eBGMCLIPNAME

@@ -118,11 +118,9 @@ public class EnemyFactoryManager : MonoBehaviour
         }
         if (MaximumSpawnCount > 0 && SpawnEnemys.Count < LimitGenCount)
         {
-            Debug.Log(SpawnEnemys.Count);
             CheckTime += Time.deltaTime;
             if (CheckTime >= DelaySpawnTime)
             {
-                Debug.Log(DelaySpawnTime);
                 CheckTime = 0;
                 for (int n = 0; n < SimulataneousCount; n++)
                 {
@@ -140,7 +138,6 @@ public class EnemyFactoryManager : MonoBehaviour
                         monsterIndex = (int)eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1;
                         monsterName = Shared.SharedTableManager.MonsterInfo.Get(monsterIndex).PrefabName;
                     }
-                    Debug.Log(DelaySpawnTime);
                     GameObject monsterObj = MonsterFactroyObj.CreateObj(monsterIndex, monsterName);
                     if (monsterObj != null)
                     {

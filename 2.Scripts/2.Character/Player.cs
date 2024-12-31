@@ -8,8 +8,6 @@ using UnityEngine.AI;
 
 public class Player : CharacterBase
 {
-
-
     public void InitStart(string _Name, int _Atk, int _Def, int _Hp)
     {
         Name = _Name;

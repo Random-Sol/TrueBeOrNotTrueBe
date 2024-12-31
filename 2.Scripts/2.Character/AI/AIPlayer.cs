@@ -17,7 +17,6 @@ public class AIPlayer : AIBase, IPunObservable
 
     Rigidbody PlayerRD;
     float RotY = 60;
-    float AttactDistance = 100;
     float CurrentSpeed = 1f;
     float yRotation;
     float xRotation;
@@ -87,25 +86,21 @@ public class AIPlayer : AIBase, IPunObservable
 
     void FixedUpdate() // 이동은 FIxed가 더 좋다고함 회전은 업데이트
     {
-        if (PlayerPhotonView.IsMine == false)
-        {
+        if (PlayerPhotonView.IsMine == false) {
             return;
         }
 
-        if (PlayerObj.IsDead || Shared.IngameManager.CurrentState != eINGAMESTATE.eINGAMESTATE_PLAY)
-        {
+        if (PlayerObj.IsDead || Shared.IngameManager.CurrentState != eINGAMESTATE.eINGAMESTATE_PLAY) {
             return;
         }
 
-        if (!Shared.SharedUIManager.IsPaused)
-        {
+        if (!Shared.SharedUIManager.IsPaused) {
             return;
         }
-        if (!PlayerObj.IsManualCameraControl)
-        {
-            UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 5 * Time.deltaTime);
+
+        if (!PlayerObj.IsManualCameraControl) {
+            UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 3 * Time.deltaTime);
         }
-        
         Move();
     }
 
@@ -147,19 +142,19 @@ public class AIPlayer : AIBase, IPunObservable
         }
     }
 
-    void Rotate()
-    {
-        float mouseX = Input.GetAxisRaw("Mouse X") * CurrentSpeed * Time.deltaTime;
-        float mouseY = Input.GetAxisRaw("Mouse Y") * CurrentSpeed * Time.deltaTime;
+    //void Rotate()
+    //{
+    //    float mouseX = Input.GetAxisRaw("Mouse X") * CurrentSpeed * Time.deltaTime;
+    //    float mouseY = Input.GetAxisRaw("Mouse Y") * CurrentSpeed * Time.deltaTime;
 
-        yRotation += mouseX;    // 마우스 X축 입력에 따라 수평 회전 값을 조정
-        xRotation -= mouseY;    // 마우스 Y축 입력에 따라 수직 회전 값을 조정
+    //    yRotation += mouseX;    // 마우스 X축 입력에 따라 수평 회전 값을 조정
+    //    xRotation -= mouseY;    // 마우스 Y축 입력에 따라 수직 회전 값을 조정
 
-        xRotation = Mathf.Clamp(xRotation, -90f, 90f);  // 수직 회전 값을 -90도에서 90도 사이로 제한
+    //    xRotation = Mathf.Clamp(xRotation, -90f, 90f);  // 수직 회전 값을 -90도에서 90도 사이로 제한
 
-        //PlayerObj.ActionCamaraObject.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0); // 카메라의 회전을 조절
-        transform.rotation = Quaternion.Euler(0, yRotation, 0);             // 플레이어 캐릭터의 회전을 조절
-    }   
+    //    //PlayerObj.ActionCamaraObject.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0); // 카메라의 회전을 조절
+    //    transform.rotation = Quaternion.Euler(0, yRotation, 0);             // 플레이어 캐릭터의 회전을 조절
+    //}   
 
     void Jump()
     {
@@ -281,7 +276,11 @@ public class AIPlayer : AIBase, IPunObservable
                 }
                 break;
         }
-
+    }
+    protected override void Death()
+    {
+        AniController.SetBool("IsDead", true);
+        PlayerObj.IsDead = true;
     }
 
 
@@ -316,8 +315,8 @@ public class AIPlayer : AIBase, IPunObservable
         if (PlayerObj.CharNowHP <= 0)
         {
             PlayerObj.CharNowHP = 0;
-            PlayerObj.IsDead = true;
             //GetComponent<CapsuleCollider>().enabled = false;
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
             Debug.Log("YOU DIE");
         }
         UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);

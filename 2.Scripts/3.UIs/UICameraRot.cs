@@ -9,7 +9,7 @@ using UnityEngine.UI;
 public class UICameraRot : MonoBehaviour, IBeginDragHandler, IDragHandler
 {
 
-    public float RotationSpeed = 0.4f;
+    public float RotationSpeed = 4f;
 
     public Transform CamPivot;
     Vector3 BeginPos;
@@ -24,15 +24,15 @@ public class UICameraRot : MonoBehaviour, IBeginDragHandler, IDragHandler
     private void Start()
     {
         CamPivot = Shared.SharedIngameManager.PlayerObj.ActionCamaraObject.transform;
-        Debug.Log(CamPivot);
-        XAngle = CamPivot.rotation.eulerAngles.x;
-        YAngle = CamPivot.rotation.eulerAngles.y;
-
     }
 
     public void OnBeginDrag(PointerEventData _EventData) // 인식할려면 rawimage나 image가 필요함
     {
         BeginPos = _EventData.position;
+
+        XAngle = CamPivot.rotation.eulerAngles.x;
+        YAngle = CamPivot.rotation.eulerAngles.y;
+
 
         XAngleTemp = XAngle;
         YAngleTemp = YAngle;
@@ -41,19 +41,21 @@ public class UICameraRot : MonoBehaviour, IBeginDragHandler, IDragHandler
     public void OnDrag(PointerEventData _EventData)
     {
         DraggingPos = _EventData.position;
+        
+        YAngle = YAngleTemp + (DraggingPos.x - BeginPos.x) /** Screen.height / 1440*/ * RotationSpeed * Time.deltaTime; // 디바이스 크기 변화에 대응하기 위해 각 변화량을 Screen.width, Screen.height
+        XAngle = XAngleTemp - (DraggingPos.y - BeginPos.y) /** Screen.width / 2960 */ * RotationSpeed * Time.deltaTime;
 
-        YAngle = YAngleTemp + (DraggingPos.x - BeginPos.x) * /*Screen.height/ 1440 * RotationSpeed **/ Time.deltaTime; // 디바이스 크기 변화에 대응하기 위해 각 변화량을 Screen.width, Screen.height
-        XAngle = XAngleTemp - (DraggingPos.y - BeginPos.y) * /*Screen.width / 2960 * RotationSpeed **/ Time.deltaTime;
-
-        if (XAngle > 30)
+        if (XAngle > 30 && XAngle < 300)
         {
             XAngle = 30;
         }
-        if (XAngle < -60)
+        if (XAngle < -30 || (XAngle > 300) &&  XAngle < 330)
         {
-            XAngle = -60;
+            XAngle = 330;
         }
         TargetRotation = Quaternion.Euler(XAngle, YAngle, 0.0f);
+        
+        
         //CamPivot.rotation = Quaternion.Euler(XAngle, YAngle, 0.0f);
     }
 

@@ -6,7 +6,7 @@ using UnityEngine.AI;
 
 public class AIZombie : AIMonster
 {
-    void Awake()
+    void Start()
     {
         Init();
     }
@@ -19,10 +19,10 @@ public class AIZombie : AIMonster
     public override void Init()
     {
         base.Init();
-        WalkSpeed = 1.5f;
+        WalkSpeed = 1f;
         RunSpeed = 4.5f;
         MaxWaitTime = 9f;
         MinWaitTime = 2f;
-        AttackDistance = 3f;
+        AttackDistance = 2f;
     }
 }

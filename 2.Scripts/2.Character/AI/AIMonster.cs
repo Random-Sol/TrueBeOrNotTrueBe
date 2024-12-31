@@ -214,10 +214,21 @@ public class AIMonster : AIBase
 
     protected override void Idle()
     {
-        if ((NowWaitTime -= Time.deltaTime) <= 0)
+        if (MonsterObj.MonsterType == eMONSTERTYPE.eMONSTERTYPE_MUTANT)
         {
-            IsSelectAct = false;
-            AniController.SetInteger("IdleID", Random.Range(0, 2));
+            if ((NowWaitTime -= Time.deltaTime) <= 0)
+            {
+                IsSelectAct = false;
+                AniController.SetInteger("IdleID", Random.Range(0, 2));
+            }
+        }
+        else
+        {
+            if ((NowWaitTime -= Time.deltaTime) <= 0)
+            {
+                IsSelectAct = false;
+                AniController.SetInteger("IdleID", Random.Range(0, 1));
+            }
         }
     }
     protected override void Walk()
@@ -267,6 +278,7 @@ public class AIMonster : AIBase
 
             StrikeDetectSensor[] senser = this.MonsterObj.GetComponentsInChildren<StrikeDetectSensor>();
             senser[(int)eHITPOSTYPE.HITPOSTYPE_BODY].TouchTheSensor(Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
+            CheckTimetoReceiveDamage = 0;
             //Hitting(eHITPOSTYPE.HITPOSTYPE_BODY, Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
             this.NavAgent.velocity = Vector3.zero;
             //}

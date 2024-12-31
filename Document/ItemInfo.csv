@@ -1,0 +1,4 @@
+Index,ItemName,IconName,MaxStack,ItemType,Description,IsStackable
+1,Sword,Sword,1,1,보통 검,0
+2,HandGun,HandGun,1,1,보통 권총,0
+3,HPPotion,HPPotion,20,2,체력++,1

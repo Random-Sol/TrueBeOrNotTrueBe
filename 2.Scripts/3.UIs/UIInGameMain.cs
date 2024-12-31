@@ -1,6 +1,7 @@
 using DefineEnums;
 using System.Collections;
 using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -38,6 +39,20 @@ public class UIInGameMain : MonoBehaviour
 
     public void OnClickPotion()
     {
+
+    }
+
+    public void OnClickInventory()
+    {
+
+    }
+    public void OnClickMiniMap()
+    {
+
+        UIMiniMapWnd wnd = Shared.UIManager.Get<UIMiniMapWnd>(eINGAMEUINAME.eINGAMEUINAME_MINIMAPWINDOW);
+
+        wnd.Open(Shared.SharedTableManager.StageInfo.Get(1).StageName);
+        Debug.Log(Shared.SharedTableManager.StageInfo.Get(1).Index);
 
     }
 
@@ -94,26 +109,18 @@ public class UIInGameMain : MonoBehaviour
             Transform playerTransform = Shared.IngameManager.PlayerObj.transform;
             Transform cameraTransform = Shared.IngameManager.PlayerObj.ActionCamaraObject.transform;
 
-            Vector3 cameraPosition = playerTransform.position - playerTransform.forward * 2f + Vector3.up * 2f;  // 2카메라거리 유닛 위로 2 OffSetVector3
-            cameraTransform.position = cameraPosition; // 플레이어 뒤쪽과 약간 위에 카메라 위치 설정
+            //Vector3 cameraPosition = playerTransform.position - playerTransform.forward * 2f + Vector3.up * 2f;  // 2카메라거리 유닛 위로 2 OffSetVector3
+            //cameraTransform.position = cameraPosition; // 플레이어 뒤쪽과 약간 위에 카메라 위치 설정
 
             //Vector3 lookAtPoint = playerTransform.position + Vector3.up * 2f; // 플레이어의 머리 위쪽을 바라보도록 설정
-            //cameraTransform.LookAt(lookAtPoint);
+            //cameraTransform.LookAt(lookAtPoint);B
             UICameraRot uiCameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
             uiCameraRotObj.TargetRotation = Quaternion.Euler(new Vector3(cameraTransform.rotation.eulerAngles.x, playerTransform.rotation.eulerAngles.y, 0));
             Quaternion currentRotation = uiCameraRotObj.CamPivot.rotation;
             uiCameraRotObj.XAngle = currentRotation.eulerAngles.x;
             uiCameraRotObj.YAngle = currentRotation.eulerAngles.y;
             //UICameraRotObj.TargetRotation = Quaternion.Euler(lookAtPoint);
-
-
-            StartCoroutine(ReenableAutoCameraRotation()); // 일정 시간 후 자동 회전 다시 활성화
         }
     }
 
-    IEnumerator ReenableAutoCameraRotation()
-    {
-        yield return new WaitForSeconds(1f); // 1초 후
-        Shared.IngameManager.PlayerObj.IsManualCameraControl = false;
-    }
 }

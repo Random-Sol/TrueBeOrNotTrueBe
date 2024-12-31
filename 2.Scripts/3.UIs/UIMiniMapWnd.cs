@@ -2,10 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 
 public class UIMiniMapWnd : MonoBehaviour
 {
-    [SerializeField] TextMeshProUGUI MapName;
+    [SerializeField] Text MapName;
 
     public void Close()
     {

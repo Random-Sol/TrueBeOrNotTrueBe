@@ -6,7 +6,7 @@ using UnityEngine.AI;
 
 public class AIMutant : AIMonster
 {
-    private void Start()
+    void Start()
     {
         Init();
     }

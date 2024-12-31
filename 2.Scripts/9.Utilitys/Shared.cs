@@ -9,11 +9,12 @@ public static class Shared
     public static IngameManager IngameManager;
     public static ResPoolManager ResPoolManager;
     public static UIManager UIManager;
-    public static GameTableManager GameTableManager;
     public static SoundManager SoundManager;
     public static TableDataBase TableDataBase;
     public static TableManager TableManager;
     public static PhotonMgr PhotonMgr;
+    public static SceneManager SceneManager;
+    public static InventoryManager InventoryManager;
     //
     public static ActionCamaraObj ActionCamaraObj;
 
@@ -48,11 +49,6 @@ public static class Shared
         get { return EnemyFactoryManager; }
     }
 
-    public static GameTableManager SharedGameTableManager
-    {
-        get { return GameTableManager; }
-    }
-
     public static SoundManager SharedSoundManager
     {
         get { return SoundManager; }
@@ -65,5 +61,13 @@ public static class Shared
     public static TableManager SharedTableManager
     {
         get { return TableManager; }
+    }
+    public static SceneManager SharedSceneManager
+    {
+        get { return SceneManager; }
+    }
+    public static InventoryManager SharedInventoryManager
+    {
+        get { return InventoryManager; }
     }
 }

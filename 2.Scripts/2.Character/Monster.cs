@@ -87,8 +87,6 @@ public class Monster : CharacterBase
         }
 
         UiMiniStatWnd.InitData(name);
-        Debug.Log(UiMiniStatWnd);
-        Debug.Log(name);
         UiMiniStatWnd.WindowVisible(false);
         IsDead = false;
     }

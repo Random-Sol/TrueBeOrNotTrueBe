@@ -69,6 +69,7 @@ public class ResPoolManager : MonoBehaviour
                 string uiName = Shared.SharedTableManager.UIPrefab.Get(n).PrefabName;
                 GameObject ui = Resources.Load("UIs/" + uiName) as GameObject;
                 uiPrefab.Add(uiName, ui);
+                Debug.Log(ui);
             }
             PrefabPool.Add(eRECPREFABTYPE.eRECPREFABTYPE_UI, uiPrefab);
 

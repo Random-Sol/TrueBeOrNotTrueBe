@@ -17,7 +17,7 @@ public class MonsterFactroy : ObjFatory
     public List<GameObject> EnemyManager;
     public int EnemyCount;  
 
-    public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1) // 필요한거 인덱스 이름 생성갯수
+    public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1) // 필요한거 인덱스 이름 생성갯수 // 이름 액티브로 바꿀듯
     {
         eMONSTERTYPE type = (eMONSTERTYPE)_CharIndex;
         MonsterGameObj = SpawnEnemyObj(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
@@ -125,5 +125,4 @@ public class MonsterFactroy : ObjFatory
         }
         EnemyManager = null;
     }
-
 }
