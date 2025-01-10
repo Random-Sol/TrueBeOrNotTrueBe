@@ -75,7 +75,7 @@ public class Monster : CharacterBase
         foreach (StrikeDetectSensor sds in sensor)
         {
             sds.InitSet(AIMonsterObj);
-            SensorList.Add(sds);
+            SensorList.Add(sds);;
         }
         ZoneList = new List<DamageDetectZone>();
         for (int n = 0; n < RootZone.childCount; n++)

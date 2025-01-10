@@ -14,7 +14,7 @@ public static class Shared
     public static TableManager TableManager;
     public static PhotonMgr PhotonMgr;
     public static SceneManager SceneManager;
-    public static InventoryManager InventoryManager;
+    public static Inventory Inventory;
     //
     public static ActionCamaraObj ActionCamaraObj;
 
@@ -66,8 +66,8 @@ public static class Shared
     {
         get { return SceneManager; }
     }
-    public static InventoryManager SharedInventoryManager
+    public static Inventory SharedInventory
     {
-        get { return InventoryManager; }
+        get { return Inventory; }
     }
 }

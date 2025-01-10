@@ -16,6 +16,7 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
         eANITYPECHAR_ATTACK, // 따로나중에 내부파라메터로 컨트롤
         eANITYPECHAR_RELOAD,
         eANITYPECHAR_JUMP,
+        eANITYPECHAR_SKILL1,
         eANITYPECHAR_DEATH = 50
     }
 
@@ -54,6 +55,9 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
             case eANITYPECHAR.eANITYPECHAR_RELOAD:
                 Reload();
                 break;
+            case eANITYPECHAR.eANITYPECHAR_SKILL1:
+                Reload();
+                break;
             case eANITYPECHAR.eANITYPECHAR_DEATH:
                 Death();
                 break;
@@ -76,6 +80,7 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
     protected virtual void Run() { }
     protected virtual void Attack() { }
     protected virtual void Reload() { }
+    protected virtual void SKILL1() { }
     protected virtual void Death() { }
 
     // 무브를 뺼려면 어떻게 해야하지???

@@ -16,21 +16,21 @@ public class Sword : IWeapon
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
         UIMiniInfoBox = Shared.SharedUIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
-        
     }
 
     public void WeaponAttack()
     {
         if (BoxCollider == null)
         {
-            BoxCollider = GameObject.Find("Sword(Clone)/DamgeZone").gameObject.GetComponentInChildren<BoxCollider>();
+            DamageDetectZone sword = Shared.SharedIngameManager.PlayerObj.gameObject.GetComponentInChildren<DamageDetectZone>();
+            BoxCollider = sword.GetComponent<BoxCollider>();
         }
         Shared.SharedIngameManager.StartCoroutine(Swing());
         Shared.SharedIngameManager.StopCoroutine(Swing());
     }
 
 
-    private void StartEffect(Vector3 _Point, EffectType _Type)
+    private void StartEffect(Vector3 _Point, eEFFECTTYPE _Type)
     {
         GameObject prefab = Shared.ResPoolManager.GetEffPrefab(_Type);
         GameObject go = Object.Instantiate(prefab, _Point, Quaternion.identity);

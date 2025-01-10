@@ -18,7 +18,7 @@ public class EnemyFactoryManager : MonoBehaviour
     List<GameObject> SpawnEnemys;
     List<Vector3> WayPointList;
     
-    MonsterFactroy MonsterFactroyObj;
+    public MonsterFactroy MonsterFactroyObj { get; private set; }
 
     string CharName;
     int SpawnObjIndex; 
@@ -28,7 +28,7 @@ public class EnemyFactoryManager : MonoBehaviour
     private void Start()
     {
         MonsterFactroyObj = new MonsterFactroy();
-        
+        MonsterFactroyObj.FactoryParent = this.transform;
     }
     
     void Update()
@@ -84,38 +84,6 @@ public class EnemyFactoryManager : MonoBehaviour
 
     public void Spawnobj()
     {
-        {
-            //if (MaximumSpawnCount > 0)
-            //{
-            //    if (SpawnEnemys.Count < LimitGenCount)
-            //    {
-            //        CheckTime += Time.deltaTime;
-            //        if (CheckTime >= DelaySpawnTime)
-            //        {
-            //            CheckTime = 0;
-            //            for (int n = 0; n < SimulataneousCount; n++)
-            //            {
-            //                GameObject monsterObj = MonsterFactroyObj.CreateObj(2, "");
-            //                Monster obj = monsterObj.GetComponent<Monster>();
-            //                SpawnEnemys.Add(monsterObj);
-            //                if (obj != null)
-            //                {
-            //                    obj.InitSetData(SpawnObjIndex, MonsterFactroyObj.Startindex, MonsterFactroyObj.WayPointList, RoammingType);
-            //                }
-            //                //GameObject go = GetObject(CharName);
-
-
-            //                MaximumSpawnCount--;
-            //                if (SpawnEnemys.Count >= LimitGenCount)
-            //                {
-            //                    break;
-            //                }
-            //            }
-
-            //        }
-            //    }
-            //}
-        }
         if (MaximumSpawnCount > 0 && SpawnEnemys.Count < LimitGenCount)
         {
             CheckTime += Time.deltaTime;
@@ -161,7 +129,6 @@ public class EnemyFactoryManager : MonoBehaviour
     public void InitializeMonsterPool(int monsterIndex, int count)
     {
         GameObject monsterPrefab = Shared.SharedResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(monsterIndex).PrefabName);
-        Debug.Log(monsterPrefab);
         MonsterFactroyObj.SetObject(monsterPrefab, monsterIndex, count);
     }
 

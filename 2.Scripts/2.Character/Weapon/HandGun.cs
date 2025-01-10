@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static AIBase;
 
-public class HandGun : IWeapon  // 위치 hand_r
+public class HandGun : IWeapon  // 위치 weapon_r
 {
 
     private float ReloadTime = 1f;
@@ -65,15 +65,15 @@ public class HandGun : IWeapon  // 위치 hand_r
             switch (rHit.transform.tag)
             {
                 case "Terrain":
-                    StartEffect(rHit.point, EffectType.MapHit);
+                    StartEffect(rHit.point, eEFFECTTYPE.eEFFECTTYPE_MAPHIT);
                     break;
                 case "Topographical":
-                    StartEffect(rHit.point, EffectType.TerrainTopographical);
+                    StartEffect(rHit.point, eEFFECTTYPE.eEFFECTTYPE_TERRAINTOPOGRAPHICAL);
                     break;
                 case "EnHead":
                 case "EnBody":
                     Debug.Log(rHit.transform.tag);
-                    StartEffect(rHit.point, EffectType.EnemyHit);
+                    StartEffect(rHit.point, eEFFECTTYPE.eEFFECTTYPE_ENEMYHIT);
                     StrikeDetectSensor sensor = rHit.transform.GetComponent<StrikeDetectSensor>();
                     sensor.TouchTheSensor(PlayerObj.FinishedDamage, PlayerObj.transform);
                     break;
@@ -104,7 +104,7 @@ public class HandGun : IWeapon  // 위치 hand_r
             yield return null;
         }
     }
-    private void StartEffect(Vector3 _Point, EffectType _Type)
+    private void StartEffect(Vector3 _Point, eEFFECTTYPE _Type)
     {
         GameObject prefab = Shared.ResPoolManager.GetEffPrefab(_Type);
         GameObject go = Object.Instantiate(prefab, _Point, Quaternion.identity);

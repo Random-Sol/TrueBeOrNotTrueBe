@@ -69,30 +69,6 @@ namespace DefineEnums
         eINGAMESTATE_RESULT,
     }
 
-    public enum InGameUIName
-    {
-        UIInGameMain,
-
-        box,
-        MiniInfoBox,
-        StateMessageBox,
-        TimerBox,
-        UIPaused,
-        JoystickController,
-
-        window,
-        MiniMapWindow,
-
-        MaxCount,
-    }
-
-    public enum RecPrefabType
-    {
-        Effect,
-        Character,
-        UI,
-
-    }
 
     public enum EffectType
     {
@@ -121,19 +97,24 @@ namespace DefineEnums
         eINGAMEUINAME_MAXCOUNT,
     }
 
-    public enum eRECPREFABTYPE
+    public enum eRESPREFABTYPE
     {
-        eRECPREFABTYPE_EFFECT,
-        eRECPREFABTYPE_CHARACTER,
-        eRECPREFABTYPE_UI,
-        eRECPREFABTYPE_WEAPON,
+        eRESPREFABTYPE_EFFECT,
+        eRESPREFABTYPE_CHARACTER,
+        eRESPREFABTYPE_UI,
+        eRESPREFABTYPE_WEAPON,
+        eRESPREFABTYPE_CONSUMPTION,
+        eRESPREFABTYPE_ETC,
     }
 
     public enum eEFFECTTYPE
     {
         eEFFECTTYPE_ENEMYHIT = 0,
         eEFFECTTYPE_MAPHIT,
-        eEFFECTTYPE_TERRAINTOPOGRAPHICAL
+        eEFFECTTYPE_TERRAINTOPOGRAPHICAL,
+        eEFFECTTYPE_SWORD,
+        eEFFECTTYPE_SWORD_SKILL1,
+        //eEFFECTTYPE_HandGun,
     }
 
     public enum eSTAT
@@ -159,7 +140,6 @@ namespace DefineEnums
         eITEMTYPE_WEAPON,
         eITEMTYPE_CONSUMPTION,
         eITEMTYPE_ETC,
-        eITEMTYPE_END,
     }
 
     public enum eBGMCLIPNAME

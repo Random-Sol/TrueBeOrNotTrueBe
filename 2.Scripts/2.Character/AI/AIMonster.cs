@@ -58,7 +58,7 @@ public class AIMonster : AIBase
         {
             finalDam += DefineEnums.DefineUtility._criticalMagnificaiton;
         }
-        MonsterObj.CharNowHP -= ((finalDam -= MonsterObj.FinishedDamage) < 0) ? 1 : finalDam;
+        MonsterObj.CharNowHP -= ((finalDam -= MonsterObj.FinishedDefence) < 0) ? 1 : finalDam;
 
         if (MonsterObj.CharNowHP <= 0)
         {
@@ -270,20 +270,20 @@ public class AIMonster : AIBase
         NavAgent.enabled = false;
         MonsterObj.IsDead = true;
     }
-    private void OnTriggerEnter(Collider _Other)
-    {
-        if (_Other.CompareTag("WeaponDamageZone") && (CheckTimetoReceiveDamage >= TimetoReceiveDamage))
-        {
-            Debug.Log(Shared.SharedIngameManager.PlayerObj.FinishedDamage);
+    //private void OnTriggerEnter(Collider _Other)
+    //{
+    //    if (_Other.CompareTag("WeaponDamageZone") && (CheckTimetoReceiveDamage >= TimetoReceiveDamage))
+    //    {
+    //        Debug.Log(Shared.SharedIngameManager.PlayerObj.FinishedDamage);
 
-            StrikeDetectSensor[] senser = this.MonsterObj.GetComponentsInChildren<StrikeDetectSensor>();
-            senser[(int)eHITPOSTYPE.HITPOSTYPE_BODY].TouchTheSensor(Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
-            CheckTimetoReceiveDamage = 0;
-            //Hitting(eHITPOSTYPE.HITPOSTYPE_BODY, Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
-            this.NavAgent.velocity = Vector3.zero;
-            //}
-        }
-    }
+    //        StrikeDetectSensor[] senser = this.MonsterObj.GetComponentsInChildren<StrikeDetectSensor>();
+    //        senser[(int)eHITPOSTYPE.HITPOSTYPE_BODY].TouchTheSensor(Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
+    //        CheckTimetoReceiveDamage = 0;
+    //        //Hitting(eHITPOSTYPE.HITPOSTYPE_BODY, Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
+    //        this.NavAgent.velocity = Vector3.zero;
+    //        //}
+    //    }
+    //}
 
   
 }

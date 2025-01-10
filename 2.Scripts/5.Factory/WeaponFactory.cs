@@ -8,42 +8,66 @@ public class WeaponFactory : ObjFatory
     public eWEAPONTYPE WeaPonType;
     public List<GameObject> WeaponList;
 
+    Transform PlayerWeaponTransform;
+
+    public void Initialize(Transform _PlayerWeaponTransform)
+    {
+        PlayerWeaponTransform = _PlayerWeaponTransform;
+    }
     public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1)
     {
-        GameObject WeaponObj = null;
-        WeaPonType = (eWEAPONTYPE)_CharIndex - 1;// -1은 웨폰타입은 0부터시작하기때문
-        switch (WeaPonType)
-        {
-            case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
-                WeaponObj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponPrefab.Get(_CharIndex).PrefabName);
-                break;
-            case eWEAPONTYPE.eWEAPONTYPE_SWORD:
-                WeaponObj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponPrefab.Get(_CharIndex).PrefabName);
-                DamageDetectZone zone = WeaponObj.GetComponentInChildren<DamageDetectZone>();
-                BoxCollider boxCollider = WeaponObj.GetComponent<BoxCollider>(); ;
-                zone.IniteSet(Shared.SharedIngameManager.PlayerObj, boxCollider);
-                break;
+        GameObject WeaponObj = SpawnWeaponObj(_Name, _CharIndex);
+        if (WeaponObj != null)
+            {
+            WeaPonType = (eWEAPONTYPE)_CharIndex;
+            switch (WeaPonType)
+            {
+                case eWEAPONTYPE.eWEAPONTYPE_SWORD:
+                    DamageDetectZone zone = WeaponObj.GetComponentInChildren<DamageDetectZone>();
+                    BoxCollider boxCollider = zone.GetComponent<BoxCollider>(); ;
+                    zone.IniteSet(Shared.SharedIngameManager.PlayerObj, boxCollider);
+
+                    break;
+                case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
+                    break;
+            }
         }
-        GameObject go = GameObject.Find("hand_r");
-        go = Object.Instantiate(WeaponObj, go.transform);
-        return go;
+        return WeaponObj;
     }
 
-
-    public override void SetObject(GameObject _Obj, int _Index, int _Count = 1)
+    public GameObject SpawnWeaponObj(string _WeaponName, int _Index)
     {
-        GameObject go = GameObject.Find("hand_r");
+        GameObject weapon = GetObject(_WeaponName, _Index);
+        if (weapon != null)
+        {
+            weapon.SetActive(true);
+            
+            // 필요한 경우 몬스터의 위치, 상태 등을 초기화
+        }
+        return weapon;
+    }
+
+    public override void SetObject(GameObject _Obj, int _Index, int _Count = 1, Transform _Parent = null) // 다른위치에 생성하고싶을때 _Parent사용
+    {
+        if (WeaponList == null)
+        {
+            WeaponList = new List<GameObject>();
+        }
+
+        //GameObject weaponTransform = GameObject.Find("weapon_r");
+        Debug.Log(PlayerWeaponTransform);
         for (int i = 0; i < _Count; i++)
         {
-            
-            GameObject obj = Object.Instantiate(_Obj, go.transform);
-            obj.transform.name = Shared.SharedTableManager.WeaponPrefab.Get(_Index).PrefabName;      // 이름을 정한다
+            GameObject obj = Object.Instantiate(_Obj, PlayerWeaponTransform);
+            obj.transform.name = Shared.SharedTableManager.WeaponItemInfo.Get(_Index).PrefabName;      // 이름을 정한다
             obj.SetActive(false);                                                                   // 객체를 비활성화
             WeaponList.Add(obj);
-            Debug.Log(obj);
+            WeaponItem itemObj = new WeaponItem();
+            if (itemObj != null)
+            {
+                itemObj.SetItemInfo(_Index);
+            }
 
-            //MonsterObj = obj.GetComponent<Monster>();
-            //MonsterObj.InitSetData(_Index, Startindex, WayPointList, RoammingType);          // 리스트에 저장
         }
     }
 
@@ -62,16 +86,16 @@ public class WeaponFactory : ObjFatory
             }
             GameObject Obj = WeaponList[i];
 
-            if (Obj.activeSelf == true) // 활성화가 되어있다면
+            if (!Obj.activeSelf) // 비활성화된 오브젝트를 찾았다면
             {
-                if (i == Count - 1) // 리스트의 마지막까지 돌았지만 모든 객체가 사용중이라면
-                {
-                    SetObject(Obj, _Index); // 몬스터을 새롭게 생성
-                    return WeaponList[i + 1];
-                }
-                continue;
+                return WeaponList[i]; // 바로 반환
             }
-            return WeaponList[i];
+    
+            if (i == Count - 1) // 마지막 오브젝트까지 확인했고 모두 사용 중이라면
+            {
+                SetObject(Obj, _Index); // 새로운 오브젝트 생성
+                return WeaponList[Count]; // 새로 추가된 오브젝트 반환
+            }
         }
         return null;
     }

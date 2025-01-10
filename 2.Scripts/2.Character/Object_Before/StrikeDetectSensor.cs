@@ -11,7 +11,7 @@ public class StrikeDetectSensor : MonoBehaviour
     AIPlayer AIPlayerObj;
 
     public eHITPOSTYPE HitType
-    {  get { return Type; } }
+    {  get { return Type; } set { Type = value; } }
 
     public void InitSet(AIMonster _Obj)
     {

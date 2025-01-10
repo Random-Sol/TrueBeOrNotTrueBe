@@ -24,8 +24,7 @@ public class Player : CharacterBase
     float AttactDistance = 100;
 
     [Header("제어 정보")]
-    [SerializeField] float WalkSpeed = 1f;
-    [SerializeField] float RunSpeed = 4.5f;
+    
 
     UIMiniInfoBox UiMiniInfoBox;
     UIPaused UIPaused;
@@ -43,7 +42,6 @@ public class Player : CharacterBase
     bool IsEnd;
 
     public ActionCamaraObj ActionCamaraObject { get { return ActCam; } set { ActCam = value; } }
-    public WeaponManager PlayerWeaponManager { get { return WeaponManagerObj; } }
     public override float HpRate { get { return (float)NowHP / Hp; } }
     public override string MyName { get { return Name; } }
     public override int FinishedDamage { get { return Atk + AIPlayerObj.WeaponDamage; } }
@@ -54,16 +52,38 @@ public class Player : CharacterBase
     public float XpRate { get { return (float)NowXp / (NextXp - PreXp); } }
     public bool IsManualCameraControl = false;
 
-    void Start() // fixed로 바꾸면 클릭했을때 입력이 6번씩됨 왜?
-    {
-        //PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
 
-        //if (PlayerPhotonView.IsMine == true)
-        //{
-        //    ActCam.gameObject.SetActive(true); // 이거 안하면 카메라가 여러개 인식되서 화면이 이상해짐 그래서 꺼두고 다시 켜야한다.
-        //}
+    void Start() 
+    {
+        
     }
 
+    public void InitSetData(string _Name, int _Level, UIMiniInfoBox _InfoBox)
+    {
+        Level = _Level;
+
+        int att = Shared.SharedTableManager.LevelUp.Get(_Level).AttPow;
+        int def = Shared.SharedTableManager.LevelUp.Get(_Level).DefPow;
+        NowHP = Shared.SharedTableManager.LevelUp.Get(_Level).HP; ;
+        PreXp = Shared.SharedTableManager.LevelUp.Get(_Level).Exp;
+        NextXp = Shared.SharedTableManager.LevelUp.Get(_Level + 1).Exp;
+
+        InitStart(_Name, att, def, NowHP);
+        //
+        WeaponManagerObj = Shared.SharedIngameManager.PlayerWeaponManager;
+        AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
+        //
+        ActCam = Camera.main.GetComponent<ActionCamaraObj>();
+
+        UiMiniInfoBox = _InfoBox;
+        UiMiniInfoBox.OpenBox(this);
+
+        NowBulletCount = MaxBulletCount;
+        PassReloadTime = 0;
+        IsDead = false;
+        IsReload = false;
+        IsEnd = false;
+    }
 
     public void TakeXp(int _Xp)
     {
@@ -88,34 +108,6 @@ public class Player : CharacterBase
         }
     }
     
-    public void InitSetData(string _Name, int _Level, UIMiniInfoBox _InfoBox)
-    {
-        Level = _Level;
-
-        int att = Shared.SharedTableManager.LevelUp.Get(_Level).AttPow;
-        int def = Shared.SharedTableManager.LevelUp.Get(_Level).DefPow;
-        NowHP = Shared.SharedTableManager.LevelUp.Get(_Level).HP; ;
-        PreXp = Shared.SharedTableManager.LevelUp.Get(_Level).Exp;
-        NextXp = Shared.SharedTableManager.LevelUp.Get(_Level + 1).Exp;
-
-        InitStart(_Name, att, def, NowHP);
-        //
-        WeaponManagerObj = new WeaponManager();
-        AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
-        //
-        ActCam = Camera.main.GetComponent<ActionCamaraObj>();
-
-        UiMiniInfoBox = _InfoBox;
-        UiMiniInfoBox.OpenBox(this);
-
-        NowBulletCount = MaxBulletCount;
-        PassReloadTime = 0;
-        IsDead = false;
-        IsReload = false;
-        IsEnd = false;
-    }
-
-
     public void SetLevelUp(int _Level, UIMiniInfoBox _InfoBox)
     {
         Level = _Level;
@@ -148,6 +140,41 @@ public class Player : CharacterBase
     public void SetWeaponDamage()
     {
         Atk += WeaponManagerObj.Att;
+        if (UiMiniInfoBox != null)  // UI 업데이트
+        {
+            UiMiniInfoBox.OpenBox(this);
+        }
+    }
+
+    public void ApplyConsumptionEffect(int _RestoreHP, int _IncreaseMaxHP, int _AttackPower, int _Defense)
+    {
+        if (_RestoreHP > 0)  // HP 회복
+        {
+            NowHP += _RestoreHP;
+            if (NowHP > Hp)
+                NowHP = Hp;
+        }
+
+        if (_IncreaseMaxHP > 0) // 최대 체력 증가
+        {
+            Hp += _IncreaseMaxHP;
+            NowHP += _IncreaseMaxHP; // 최대체력 증가시 현재체력도 같이 증가
+        }
+
+
+        if (_AttackPower > 0) // 공격력 증가
+        {
+            Atk += _AttackPower;
+        }
+
+        if (_Defense > 0) // 방어력 증가
+        {
+            Def += _Defense;
+        }
+        Debug.Log("_RestoreHP" + _RestoreHP + "\nNowHP" + NowHP + "\n_IncreaseMaxHP" + _IncreaseMaxHP + "\nHp" + Hp + "\n_AttackPower" + _AttackPower + "\nAtk" + Atk + "\n_Defense" + _Defense + "\nDef" + Def);
+        if (UiMiniInfoBox != null)  // UI 업데이트
+        {
+            UiMiniInfoBox.OpenBox(this);
+        }
     }
 }
-

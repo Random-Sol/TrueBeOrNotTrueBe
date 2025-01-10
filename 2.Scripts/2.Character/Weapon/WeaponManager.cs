@@ -7,8 +7,8 @@ using UnityEngine.UIElements;
 
 public enum eWEAPONTYPE
 {
+    eWEAPONTYPE_SWORD   =1,
     eWEAPONTYPE_HANDGUN,
-    eWEAPONTYPE_SWORD,
 }
 
 public class WeaponManager
@@ -18,58 +18,62 @@ public class WeaponManager
     public IWeapon Weapon;     // 접근점
     public eWEAPONTYPE NowWeaPonType;
     public int Att;
-    WeaponFactory weaponFactoryObj;
+    Transform WeaponTransform;
+    GameObject WeaponObj;
+    WeaponFactory WeaponFactoryObj;
+
     public WeaponManager()
     {
         Weapons = new IWeapon[]
         {
-            new HandGun(),
             new Sword(),
+            new HandGun(),
         };
-        Weapon = Weapons[(int)eWEAPONTYPE.eWEAPONTYPE_HANDGUN]; // 무기의
-        weaponFactoryObj = new WeaponFactory();
+        WeaponFactoryObj = new WeaponFactory();
+        //if (Shared.SharedIngameManager.PlayerObj != null)
+        //    WeaponTransform = Shared.SharedIngameManager.PlayerObj.transform.Find("weapon_r");
+    }
+
+    public void Initialize(Transform playerWeaponTransform)
+    {
+        WeaponTransform = playerWeaponTransform;
+        WeaponFactoryObj.Initialize(WeaponTransform);
+    }
+
+    public void SetInitWeapon()
+    {
+        for (int i = 0; i < Weapons.Length; i++)
+        {
+            int index = i + 1;
+            GameObject obj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponItemInfo.Get(index).PrefabName);
+            WeaponFactoryObj.SetObject(obj , index);
+        }
     }
 
     public void SetWeaponType(eWEAPONTYPE _WeaponType)
     {
-
-        //Component component = gameObject.GetComponent<IWeapon>() as Component;  // 현재 게임 오브젝트의 IWeapon 타입의 컴포넌트를 가져온다.
-
-        //if (component != null)
-        //{
-        //    Destroy(component);
-        //}
-        int index = (int)_WeaponType + 1; // +1은 프리펩의 인덱스는 1부터시작하기때문
-        switch (_WeaponType)
+        Debug.Log(WeaponTransform);
+        if (WeaponTransform != null)
         {
-            case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
-                NowWeaPonType = eWEAPONTYPE.eWEAPONTYPE_HANDGUN;
-                Weapon = Weapons[(int)eWEAPONTYPE.eWEAPONTYPE_HANDGUN];
-                break;
-            case eWEAPONTYPE.eWEAPONTYPE_SWORD:
-                NowWeaPonType = eWEAPONTYPE.eWEAPONTYPE_SWORD;
-                Weapon = Weapons[(int)eWEAPONTYPE.eWEAPONTYPE_SWORD];
-                break;
+            foreach (Transform child in WeaponTransform)
+            {
+                child.gameObject.SetActive(false);
+            }
         }
-        weaponFactoryObj.CreateObj(index, Shared.SharedTableManager.WeaponPrefab.Get(index).PrefabName);
-        Att = Shared.SharedTableManager.WeaponPrefab.Get(index).Att;
+        int index = (int)_WeaponType;
+
+        NowWeaPonType = _WeaponType;
+        Weapon = Weapons[(int)_WeaponType - 1];  // -1은 웨폰인덱스 0부터
+        
+        WeaponFactoryObj.CreateObj(index, Shared.SharedTableManager.WeaponItemInfo.Get(index).PrefabName); // 무기 생성 및 공격력 설정
+        Att = Shared.SharedTableManager.WeaponItemInfo.Get(index).Att;
     }
 
-    //public void ChangeHandGun()
-    //{
-    //    SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_HANDGUN);
-    //}
-
-    //public void ChangeSward()
-    //{
-    //    SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_SWARD);
-    //}
 
 
     public void WeaponAttack()
     {
         Weapon.WeaponAttack();
-
     }
 
 

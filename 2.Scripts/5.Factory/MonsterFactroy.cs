@@ -15,12 +15,12 @@ public class MonsterFactroy : ObjFatory
     public eROAMMINGTYPE RoammingType;
     public int Startindex;
     public List<GameObject> EnemyManager;
-    public int EnemyCount;  
-
+    public int EnemyCount;
+    public Transform FactoryParent { get; set; }
     public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1) // 필요한거 인덱스 이름 생성갯수 // 이름 액티브로 바꿀듯
     {
         eMONSTERTYPE type = (eMONSTERTYPE)_CharIndex;
-        MonsterGameObj = SpawnEnemyObj(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
+        MonsterGameObj = SpawnEnemyObj(_Name, _CharIndex);
         //GameObject monsterObj = Shared.SharedResPoolManager.GetCharPrefab(Shared.SharedTableManager.MonsterInfo.Get(_CharIndex).PrefabName);
         //Startindex = StartingPoint();
         //MonsterGameObj = Object.Instantiate(monsterObj, WayPointList[Startindex], Quaternion.identity);
@@ -53,9 +53,9 @@ public class MonsterFactroy : ObjFatory
         }
         return index;
     }
-    public GameObject SpawnEnemyObj(string monsterName)
+    public GameObject SpawnEnemyObj(string monsterName, int _Index)
     {
-        GameObject enemy = GetObject(monsterName);
+        GameObject enemy = GetObject(monsterName, _Index);
         if (enemy != null)
         {
             enemy.SetActive(true);
@@ -65,24 +65,20 @@ public class MonsterFactroy : ObjFatory
         return enemy;
     }
 
-    public override void SetObject(GameObject _Obj, int _Index, int _Count = 1)
+    public override void SetObject(GameObject _Obj, int _Index, int _Count = 1, Transform _Parent = null)
     {
         for (int i = 0; i < _Count; i++)
         {
             int Startindex = StartingPoint();
             GameObject obj = Object.Instantiate(_Obj, WayPointList[Startindex], Quaternion.identity);
+            obj.transform.SetParent(_Parent ? _Parent : FactoryParent); // 부모 설정
             obj.transform.name = Shared.SharedTableManager.MonsterInfo.Get(_Index).PrefabName;      // 이름을 정한다
             obj.SetActive(false);                                                                   // 객체를 비활성화
             EnemyManager.Add(obj);  // 리스트에 저장
-            
-            Debug.Log(obj);
-
-            //MonsterObj = obj.GetComponent<Monster>();
-            //MonsterObj.InitSetData(_Index, Startindex, WayPointList, RoammingType);         
         }
     }
 
-    public override GameObject GetObject(string _Name, int _Index = 1)
+    public override GameObject GetObject(string _Name, int _Index)
     {
         if (EnemyManager == null)
         {
@@ -97,16 +93,19 @@ public class MonsterFactroy : ObjFatory
             }
             GameObject Obj = EnemyManager[i];
 
-            if (Obj.activeSelf == true) // 활성화가 되어있다면
+            if (!Obj.activeSelf) // 비활성화된 오브젝트를 찾았다면
             {
-                if (i == Count - 1) // 리스트의 마지막까지 돌았지만 모든 객체가 사용중이라면
-                {
-                    SetObject(Obj, _Index); // 몬스터을 새롭게 생성
-                    return EnemyManager[i + 1];
-                }
-                continue;
+                MonsterObj = Obj.GetComponent<Monster>();
+                MonsterObj.InitSetData(_Index, StartingPoint(), WayPointList, RoammingType);
+                return EnemyManager[i];
             }
-            return EnemyManager[i];
+
+            // 마지막 오브젝트까지 확인했고 모두 사용 중이라면
+            if (i == Count - 1)
+            {
+                SetObject(Obj, _Index);
+                return EnemyManager[Count]; // 새로 추가된 오브젝트 반환
+            }
         }
         return null;
     }

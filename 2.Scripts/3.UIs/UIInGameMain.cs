@@ -13,7 +13,12 @@ public class UIInGameMain : MonoBehaviour
     AIPlayer AIPlayerObj;
     Image RunImage;
     Color RunImageBaseColor;
+    public Canvas MainCanvas { get; private set; }
 
+    private void Awake()
+    {
+        MainCanvas = GetComponent<Canvas>();
+    }
     void Start()
     {
         AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
@@ -34,7 +39,7 @@ public class UIInGameMain : MonoBehaviour
 
     public void OnClickSkill1()
     {
-
+        AIPlayerObj.IsSkill1 = true;
     }
 
     public void OnClickPotion()
@@ -44,7 +49,8 @@ public class UIInGameMain : MonoBehaviour
 
     public void OnClickInventory()
     {
-
+        Inventory inventoryManager = Shared.SharedUIManager.Get<Inventory>(eINGAMEUINAME.eINGAMEUINAME_UIINVENTORTY);
+        inventoryManager.Open();
     }
     public void OnClickMiniMap()
     {
@@ -89,38 +95,21 @@ public class UIInGameMain : MonoBehaviour
 
     public void ResetCameraToPlayerForward()
     {
-        if (Shared.IngameManager.PlayerObj != null && Shared.IngameManager.PlayerObj.ActionCamaraObject != null)
-        {
-            //Shared.IngameManager.PlayerObj.IsManualCameraControl = true;
-            //Transform playerTransform = Shared.IngameManager.PlayerObj.transform;
-            //Transform cameraTransform = Shared.IngameManager.PlayerObj.ActionCamaraObject.transform;
+        if (Shared.IngameManager.PlayerObj.IsManualCameraControl == false)
+            Shared.IngameManager.PlayerObj.IsManualCameraControl = true;
+        else
+            Shared.IngameManager.PlayerObj.IsManualCameraControl = false;
+        //if (Shared.IngameManager.PlayerObj != null && Shared.IngameManager.PlayerObj.ActionCamaraObject != null)
+        //{
+        //    Transform playerTransform = Shared.IngameManager.PlayerObj.transform;
+        //    Transform cameraTransform = Shared.IngameManager.PlayerObj.ActionCamaraObject.transform;
 
-            //Vector3 playerForward = playerTransform.forward; // 플레이어의 앞 방향 벡터 계산
-            //Vector3 cameraToPlayer = playerTransform.position - cameraTransform.position; // 카메라의 현재 위치에서 플레이어 위치까지의 벡터
-
-            //Vector3 targetPosition = Shared.IngameManager.PlayerObj.transform.position - cameraTransform.forward * 2/* 카메라거리*/ + new Vector3(0, 2/*OffSetVector3.y*/, 0);
-
-            ////float distanceToPlayer = cameraToPlayer.magnitude;  // 카메라와 플레이어 사이의 거리 유지
-            ////Vector3 newCameraPosition = playerTransform.position - playerForward * distanceToPlayer;  // 새로운 카메라 위치 계산 (플레이어 뒤쪽)
-            ////newCameraPosition.y = cameraTransform.position.y; // 카메라 y 위치 유지
-
-            //cameraTransform.position = targetPosition; // 카메라 위치 및 회전 설정
-            //cameraTransform.LookAt(playerTransform);
-            Transform playerTransform = Shared.IngameManager.PlayerObj.transform;
-            Transform cameraTransform = Shared.IngameManager.PlayerObj.ActionCamaraObject.transform;
-
-            //Vector3 cameraPosition = playerTransform.position - playerTransform.forward * 2f + Vector3.up * 2f;  // 2카메라거리 유닛 위로 2 OffSetVector3
-            //cameraTransform.position = cameraPosition; // 플레이어 뒤쪽과 약간 위에 카메라 위치 설정
-
-            //Vector3 lookAtPoint = playerTransform.position + Vector3.up * 2f; // 플레이어의 머리 위쪽을 바라보도록 설정
-            //cameraTransform.LookAt(lookAtPoint);B
-            UICameraRot uiCameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
-            uiCameraRotObj.TargetRotation = Quaternion.Euler(new Vector3(cameraTransform.rotation.eulerAngles.x, playerTransform.rotation.eulerAngles.y, 0));
-            Quaternion currentRotation = uiCameraRotObj.CamPivot.rotation;
-            uiCameraRotObj.XAngle = currentRotation.eulerAngles.x;
-            uiCameraRotObj.YAngle = currentRotation.eulerAngles.y;
-            //UICameraRotObj.TargetRotation = Quaternion.Euler(lookAtPoint);
-        }
+        //    UICameraRot uiCameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
+        //    uiCameraRotObj.TargetRotation = Quaternion.Euler(new Vector3(cameraTransform.rotation.eulerAngles.x, playerTransform.rotation.eulerAngles.y, 0));
+        //    Quaternion currentRotation = uiCameraRotObj.CamPivot.rotation;
+        //    uiCameraRotObj.XAngle = currentRotation.eulerAngles.x;
+        //    uiCameraRotObj.YAngle = currentRotation.eulerAngles.y;
+        //}
     }
 
 }

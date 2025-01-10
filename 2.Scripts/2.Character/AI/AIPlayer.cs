@@ -14,6 +14,8 @@ public class AIPlayer : AIBase, IPunObservable
     [SerializeField] float WalkSpeed = 2f;
     [SerializeField] float RunSpeed = 4.5f;
     [SerializeField] float JumpHeight = 3.0f;
+    [SerializeField] public Transform WeaponHolder;
+    
 
     Rigidbody PlayerRD;
     float RotY = 60;
@@ -21,16 +23,18 @@ public class AIPlayer : AIBase, IPunObservable
     float yRotation;
     float xRotation;
 
-    public int WeaponDamage;
-    public bool IsJumping;
+    public int WeaponDamage { get; set; }
+    public bool IsJumping { get; set; }
     public bool IsAttack { get; set; }
     public bool IsJump { get; set; }
     public bool IsRun { get; set; }
+    public bool IsSkill1 { get; set; }
 
     //참조정보
     UIMiniInfoBox UiMiniInfoBox;
     WeaponManager WeaponManager;
     PhotonView PlayerPhotonView;
+    WeaponEffectController WeaponEffectController;
     //
     JoystickBase Joystick;
     Text NickName;
@@ -75,8 +79,6 @@ public class AIPlayer : AIBase, IPunObservable
         {
             return;
         }
-
-
         //Shootting();
         float CameraY = Input.GetAxisRaw("Horizontal");
         transform.Rotate(0, RotY * CameraY * Time.deltaTime, 0);
@@ -100,6 +102,18 @@ public class AIPlayer : AIBase, IPunObservable
 
         if (!PlayerObj.IsManualCameraControl) {
             UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 3 * Time.deltaTime);
+        }
+        else if (PlayerObj.IsManualCameraControl) {
+            if (PlayerObj != null && PlayerObj.ActionCamaraObject != null) {
+                Transform playerTransform = PlayerObj.transform;
+                Transform cameraTransform = PlayerObj.ActionCamaraObject.transform;
+
+                UICameraRotObj.TargetRotation = Quaternion.Euler(new Vector3(cameraTransform.rotation.eulerAngles.x, playerTransform.rotation.eulerAngles.y, 0));
+                Quaternion currentRotation = UICameraRotObj.CamPivot.rotation;
+                UICameraRotObj.XAngle = currentRotation.eulerAngles.x;
+                UICameraRotObj.YAngle = currentRotation.eulerAngles.y;
+                UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 60f * Time.deltaTime);
+            }
         }
         Move();
     }
@@ -126,8 +140,10 @@ public class AIPlayer : AIBase, IPunObservable
             //new Vector3(-Joystick.InputVector.y * CurrentSpeed * Time.fixedDeltaTime, 0, Joystick.InputVector.x * CurrentSpeed * Time.fixedDeltaTime);
             //MovePosition = transform.TransformDirection(MovePosition); // 로컬 좌표계의 이동 방향을 월드 좌표계로 변환
             transform.position += (movement * CurrentSpeed * Time.fixedDeltaTime); // 테스트
+
             Quaternion targetRotation = Quaternion.LookRotation(movement);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, CurrentSpeed * Time.deltaTime);            
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, CurrentSpeed * Time.deltaTime);
+     
         }
         if (Input.GetButton("Horizontal") || Input.GetButton("Vertical") || movement.magnitude != 0)
         {
@@ -161,46 +177,21 @@ public class AIPlayer : AIBase, IPunObservable
         if (!IsJumping)
         {
             IsJumping = true;
+            Debug.Log(IsJumping);
+
             PlayerRD.velocity = new Vector3(PlayerRD.velocity.x, JumpHeight, PlayerRD.velocity.z);
             AniController.SetTrigger("IsJump");
         }
     }
-
-    void GetItem()
-    {
-        if (gameObject.tag == "Weapon")
-        {
-
-        }
-    }
-
-    public bool CastFireTouchObject(Vector3 _TouchPos)
-    {
-        RaycastHit rHit;
-        Ray ray = PlayerObj.ActionCamaraObject.MyCam.ScreenPointToRay(_TouchPos);
-
-        int lMask = 1 << LayerMask.NameToLayer("Item");
-        if (Physics.Raycast(ray, out rHit, 100, lMask))
-        {
-            switch (rHit.transform.tag)
-            {
-                case "Weapon":
-                    // 여기에 아이템 테두리에 초록색으로 띄우게 하는거 하면 좋을듯? 아니면 그냥 일정거리 안에들어가는 웨폰이나 물약오브젝트에 테투리같은거 씌우는걸 만들어야할듯
-                    break;
-            }
-            return true;
-        }
-        return false;
-    }
-
     public override void Init()
     {
         //
         PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
-        NickName = GameObject.Find("NickNameText").GetComponent<Text>();
+        NickName = GameObject.Find("NickNameText").GetComponent<Text>(); // 수정필요
         NickName.text = PlayerPhotonView.Owner.NickName;
         UICameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
-
+        WeaponEffectController = gameObject.GetComponentInChildren<WeaponEffectController>();
+        WeaponEffectController.GetWeaponParticle(eWEAPONTYPE.eWEAPONTYPE_SWORD);
         //
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AniController = GetComponentInChildren<Animator>();
@@ -210,13 +201,15 @@ public class AIPlayer : AIBase, IPunObservable
         Shared.SharedUIManager.IsPaused = true;
         PlayerObj.IsDead = false;
         IsJumping = false;
-        IsAttack = true;
+        IsAttack = false;
         IsRun = false;
         IsJump = false;
 
 
-        WeaponManager = PlayerObj.PlayerWeaponManager;
+        WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
         //
+        WeaponManager.Initialize(WeaponHolder);
+        WeaponManager.SetInitWeapon(); //기초무기세팅
         WeaponManager.SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_SWORD);
         WeaponDamage = WeaponManager.Att;
         combatRange = (WeaponManager.NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_SWORD) ? 3 : 10;
@@ -276,6 +269,7 @@ public class AIPlayer : AIBase, IPunObservable
                 }
                 break;
         }
+        EnterCombat();
     }
     protected override void Death()
     {
@@ -299,10 +293,15 @@ public class AIPlayer : AIBase, IPunObservable
         }
         if (/*Input.GetButtonDown("Fire1") ||*/ IsAttack)
         {
-            Debug.Log(IsAttack);
             WeaponManager.WeaponAttack();
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
             IsAttack = false;
+        }
+        if (IsSkill1 == true)
+        {
+            Debug.Log(IsSkill1);
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_SKILL1);
+            IsSkill1 = false;
         }
 
     }
@@ -387,14 +386,14 @@ public class AIPlayer : AIBase, IPunObservable
         {
             float distanceToEnemy = Vector3.Distance(transform.position, nearestEnemy.transform.position);
 
-            if (!IsInCombat && distanceToEnemy <= combatRange)
-            {
-                EnterCombat();
-            }
-            else if (IsInCombat)
-            {
-                lastCombatTime = Time.time;
-            }
+            //if (!IsInCombat /*&& distanceToEnemy <= combatRange*/)
+            //{
+            //    EnterCombat();
+            //}
+            //else if (IsInCombat)
+            //{
+            //    lastCombatTime = Time.time;
+            //}
         }
 
         if (IsInCombat && Time.time - lastCombatTime > combatExitTime)

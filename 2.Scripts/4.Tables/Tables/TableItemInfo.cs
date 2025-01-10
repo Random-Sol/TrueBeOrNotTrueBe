@@ -26,6 +26,18 @@ public class TableItemInfo : TableDataBase
         return null;
     }
 
+    //
+    public Info GetByName(string _ItemName) // 이름으로 아이템 타입과 인덱스 찾기위해
+    {
+        foreach (var item in Dictionary.Values)
+        {
+            if (item.ItemName == _ItemName)
+                return item;
+        }
+        return null;
+    }
+    //
+
     //public void Init_Binary(string _Name)
     //{
     //    Load_Binary<Dictionary<int, Info>>(_Name, ref Dictionary);

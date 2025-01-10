@@ -17,18 +17,28 @@ public class InventoryFilterManager : MonoBehaviour
     {
         
         Button[] buttons = GetComponentsInChildren<Button>(); // 버튼들을 찾아서 FilterButtonInfo 객체 생성
+        if (buttons == null || buttons.Length == 0)
+        {
+            Debug.LogError("No filter buttons found!");
+            return;
+        }
+
         foreach (Button btn in buttons)
         {
-            Text btnText = btn.GetComponentInChildren<Text>();
+            if (btn == null) 
+                continue;
+
             FilterButtonInfo buttonInfo = new FilterButtonInfo(btn, FilterButtons.Count);
             FilterButtons.Add(buttonInfo);
 
-            btn.onClick.AddListener(() =>             // 버튼 이벤트 설정
-            {
-                Shared.SharedInventoryManager.FilterItems(buttonInfo.FilterType);
-                OnFilterSelected(buttonInfo.Button);
-            });
+            btn.onClick.AddListener(() => OnFilterButtonClicked(buttonInfo));
         }
+    }
+
+    private void OnFilterButtonClicked(FilterButtonInfo buttonInfo)
+    {
+        Shared.SharedInventory.FilterItems(buttonInfo.FilterType);
+        OnFilterSelected(buttonInfo.Button);
     }
 
     private void OnFilterSelected(Button _SelectedButton)

@@ -10,8 +10,8 @@ public class UIManager : MonoBehaviour
 
     Dictionary<eINGAMEUINAME, object> UiList;
     Transform Root;
-    Canvas MainFrame;
     Camera UiCamera;
+    public Canvas MainFrame { get; set; }
 
     bool Paused;
 

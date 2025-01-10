@@ -19,35 +19,45 @@ public class IngameManager : MonoBehaviour
     int Param2;
     int NowPhaseNumber;
     string StageName;
-    public int NowParameter { get; set; }
+    public int NowParameter { get; private set; }
 
     Player Player;
     AIPlayer AIPlayer;
     ActionCamaraObj ActionCamera;
     PhotonView PlayerPhotonView;
 
+    public WeaponManager PlayerWeaponManager { get; private set; }
+    public Transform[] StartingPoint { get; private set; }
+    public ItemManager ItemManager { get; private set; }
     // UI
     UIStateMessageBox UiStateMsgBox;
     UITimerBox UiTimer;
-
+    UIActionText UIActionText;
+    Inventory InventoryManager;
     GameObject PlayerGameObj;
-
 
     public Player PlayerObj { get { return Player; } }
     public AIPlayer AIPlayerObj { get { return AIPlayer; } }
     public PhotonView PlayerPhotonViewObj { get { return PlayerPhotonView; } }
     public eINGAMESTATE CurrentState { get { return NowGameState; } }
+    public GameObject ItemRootObj { get { return ItemManager.ItemRoot.gameObject; } }
+    public GameObject InventoryRootObj { get { return ItemManager.InventoryRoot.gameObject; } }
+    public GameObject DropRootObj { get { return ItemManager.DroppedItemRoot.gameObject; } }
 
     void Awake()
     {
         if (Shared.IngameManager == null)
             Shared.IngameManager = this;
+        //
+        GameObject itemManagerObj = new GameObject("ItemManager");
+        itemManagerObj.transform.SetParent(transform);
+        ItemManager = itemManagerObj.AddComponent<ItemManager>();
+        //
     }
-    
+
     void Start() // 
     {
         
-
     }
 
     void Update()
@@ -61,19 +71,13 @@ public class IngameManager : MonoBehaviour
         {
             return;
         }
-        if (Input.GetKeyDown(KeyCode.M))
+        if (UIActionText == null)
         {
-            UIMiniMapWnd wnd = Shared.UIManager.Get<UIMiniMapWnd>(eINGAMEUINAME.eINGAMEUINAME_MINIMAPWINDOW);
-            if (wnd.gameObject.activeSelf)
-            {
-                wnd.Close();
-            }
-            else
-            {
-                wnd.Open(StageName);
-            }
-            Shared.UIManager.Get<UIMiniMapWnd>(eINGAMEUINAME.eINGAMEUINAME_MINIMAPWINDOW);
+           
+            Debug.Log(UIActionText);
         }
+        UIActionText.CheckItem();
+        UIActionText.TryAction();
     }
 
     bool CheckCondition()
@@ -134,8 +138,11 @@ public class IngameManager : MonoBehaviour
     public void InitializeGame(int _StageNum)
     {
         NowGameState = eINGAMESTATE.eINGAMESTATE_INITIALIZE;
+        ItemManager.Initialize();
         PlayerFactroy playerFactroy = new PlayerFactroy();
-
+        PlayerFactroy.InitializeSpawnPoints();
+        PlayerWeaponManager = new WeaponManager();
+        
         PlayTime = 0;
         NowPhaseNumber = 1;
         NowParameter = 0;
@@ -147,6 +154,7 @@ public class IngameManager : MonoBehaviour
         AIPlayer = PlayerGameObj.GetComponent<AIPlayer>();
         PlayerPhotonView = PlayerGameObj.GetComponent<PhotonView>();
         PlayerGameObj.GetComponent<PhotonTransformView>();
+        
 
         Player.ActionCamaraObject = Camera.main.GetComponent<ActionCamaraObj>();
         //Camera.main.GetComponent<UIActionController>();
@@ -156,13 +164,16 @@ public class IngameManager : MonoBehaviour
         Player.ActionCamaraObject.SetPositions(go.transform);
         UiStateMsgBox = Shared.UIManager.Get<UIStateMessageBox>(eINGAMEUINAME.eINGAMEUINAME_STATEMESSAGEBOX);
         UiTimer = Shared.UIManager.Get<UITimerBox>(eINGAMEUINAME.eINGAMEUINAME_TIMERBOX);
-
+        UIActionText = Shared.SharedUIManager.Get<UIActionText>(eINGAMEUINAME.eINGAMEUINAME_UIITEMINFOTEXT);
+        InventoryManager = Shared.SharedUIManager.Get<Inventory>(eINGAMEUINAME.eINGAMEUINAME_UIINVENTORTY);
         //
         Player.InitSetData("홍길동", 1, box);
         if (AIPlayer != null)
         {
             AIPlayer.Init();
         }
+        
+        
         //
 
         // 테스트
