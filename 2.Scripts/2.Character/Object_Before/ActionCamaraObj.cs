@@ -32,7 +32,6 @@ public class ActionCamaraObj : MonoBehaviour
     Vector3 TargetRot;
     Player PlayerObj;
     PhotonView PlayerPhotonView;
-
     public Camera MyCam { get { return GetComponent<Camera>(); } }
 
     private void Awake()
@@ -43,11 +42,11 @@ public class ActionCamaraObj : MonoBehaviour
     private void Start()
     {
         //Init();
+        
     }
-
+    
     public void Init()
     {
-        IsShaking = false;
         IsTakeTurn = false;
         CamSpeed = 22f;
         RotSpeed = 60f;
@@ -55,6 +54,7 @@ public class ActionCamaraObj : MonoBehaviour
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
     }
+    
     private void Update() // fixed는 동기화하는곳에서 쓰는것이 좋다.
     {
         if (!Shared.SharedPhotonMgr.IsStart)
@@ -96,7 +96,7 @@ public class ActionCamaraObj : MonoBehaviour
         
 
 
-        if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_PLAY) // SRT 3D공간에서 계산한는순서
+        if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_PLAY && !Shared.SharedMainCamera.CameraShake) // SRT 3D공간에서 계산한는순서
         {
             //Vector3 targetRotation = new Vector3(transform.rotation.eulerAngles.x, PlayerObj.transform.rotation.eulerAngles.y, 0);
             //transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(targetRotation), RotSpeed * Time.deltaTime);
@@ -147,36 +147,38 @@ public class ActionCamaraObj : MonoBehaviour
         return ExaminePositionList[nextIndex];
     }
 
-    public void StartHitShake(float _Duration)
-    {
-        if (!IsShaking)
-        {
-            StartCoroutine(HitShake(_Duration));
-        }
-    }
-    IEnumerator HitShake(float _Duration) // 지속시간 duration
-    {
-        IsShaking = true;
-        float halfDuration = _Duration / 2;
-        float elapsed = 0;
-        float tick = Random.Range(-10f, 10f);
-        Vector3 originPos = transform.position;
-        
-        while (elapsed < _Duration)
-        {
-            float x = Mathf.PerlinNoise(tick, 0) - 0.5f; // perlinNoise 연속적인 일련의 의사 난수 값을 생성하는 알고리즘으로 유기적인 모양의 노이즈를 생성한다; 
-            float y = Mathf.PerlinNoise(0, tick) - 0.5f; // 랜덤레인지로 해도 괜찮다 좀더 난수를 많이 일으키기위해 했다.
-            
-            tick += Time.deltaTime * Roughness; //
-            elapsed += Time.deltaTime / halfDuration; //
+    //public void StartHitShake(float _Duration)
+    //{
+    //    if (!IsShaking)
+    //    {
+    //        StartCoroutine(HitShake(_Duration));
+    //    }
+    //}
+    //IEnumerator HitShake(float _Duration) // 지속시간 duration
+    //{
+    //    IsShaking = true;
+    //    float halfDuration = _Duration / 2;
+    //    float elapsed = 0;
+    //    float tick = Random.Range(-10f, 10f);
+    //    Vector3 originPos = transform.position;
 
-            transform.position += new Vector3(x, y, 0) * MagniRange * Mathf.PingPong(elapsed,halfDuration); // 핑퐁을 이용해 -+를 만들어 흔들리는 효과 핑퐁이없으면 한쪽으로만 움직인다.
-            // 지금 카메라가 흔들렸다 안흔들렸다함 왜지?
+    //    while (elapsed < _Duration)
+    //    {
+    //        float x = Mathf.PerlinNoise(tick, 0) - 0.5f; // perlinNoise 연속적인 일련의 의사 난수 값을 생성하는 알고리즘으로 유기적인 모양의 노이즈를 생성한다; 
+    //        float y = Mathf.PerlinNoise(0, tick) - 0.5f; // 랜덤레인지로 해도 괜찮다 좀더 난수를 많이 일으키기위해 했다.
 
-            yield return null;
-        }
+    //        tick += Time.deltaTime * Roughness; //
+    //        elapsed += Time.deltaTime / halfDuration; //
 
-        transform.position = originPos;
-        IsShaking = false;
-    }
+    //        transform.position += new Vector3(x, y, 0) * MagniRange * Mathf.PingPong(elapsed, halfDuration); // 핑퐁을 이용해 -+를 만들어 흔들리는 효과 핑퐁이없으면 한쪽으로만 움직인다.
+    //        // 지금 카메라가 흔들렸다 안흔들렸다함 왜지?
+
+    //        yield return null;
+    //    }
+
+    //    transform.position = originPos;
+    //    IsShaking = false;
+    //}
+
+
 }

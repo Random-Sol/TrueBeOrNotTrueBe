@@ -7,6 +7,7 @@ public class WeaponFactory : ObjFatory
 {
     public eWEAPONTYPE WeaPonType;
     public List<GameObject> WeaponList;
+    private List<GameObject> GrenadeList;
 
     Transform PlayerWeaponTransform;
 
@@ -29,6 +30,7 @@ public class WeaponFactory : ObjFatory
 
                     break;
                 case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
+                    SetGrenade();
                     break;
             }
         }
@@ -54,11 +56,13 @@ public class WeaponFactory : ObjFatory
             WeaponList = new List<GameObject>();
         }
 
-        //GameObject weaponTransform = GameObject.Find("weapon_r");
-        Debug.Log(PlayerWeaponTransform);
         for (int i = 0; i < _Count; i++)
         {
-            GameObject obj = Object.Instantiate(_Obj, PlayerWeaponTransform);
+            GameObject obj;
+            if (_Parent != null)
+                obj = Object.Instantiate(_Obj, _Parent);
+            else
+                obj = Object.Instantiate(_Obj, PlayerWeaponTransform);
             obj.transform.name = Shared.SharedTableManager.WeaponItemInfo.Get(_Index).PrefabName;      // 이름을 정한다
             obj.SetActive(false);                                                                   // 객체를 비활성화
             WeaponList.Add(obj);
@@ -67,7 +71,11 @@ public class WeaponFactory : ObjFatory
             {
                 itemObj.SetItemInfo(_Index);
             }
-
+            else
+            {
+                Debug.Log("아이템으로 등록되지 않은 아이템");
+            }
+            obj = null;
         }
     }
 
@@ -95,6 +103,45 @@ public class WeaponFactory : ObjFatory
             {
                 SetObject(Obj, _Index); // 새로운 오브젝트 생성
                 return WeaponList[Count]; // 새로 추가된 오브젝트 반환
+            }
+        }
+        return null;
+    }
+
+    public void SetGrenade()
+    {
+        if (GrenadeList == null)
+        {
+            GrenadeList = new List<GameObject>();
+        }
+
+        GameObject Grenadeobj = Resources.Load("Items/WeaPons/" + "Grenade") as GameObject;
+        GameObject obj = Object.Instantiate(Grenadeobj, Shared.SharedIngameManager.AIPlayerObj.WeaponHolder_l);
+        obj.transform.name = Grenadeobj.name;      // 이름을 정한다
+        obj.SetActive(false);                                                                   // 객체를 비활성화
+        GrenadeList.Add(obj);
+    }
+
+    public GameObject GetGrenade()
+    {
+        if (GrenadeList == null)
+        {
+            return null;
+        }
+        int Count = GrenadeList.Count;
+        for (int i = 0; i < Count; i++)
+        {
+            GameObject Obj = GrenadeList[i];
+
+            if (!Obj.activeSelf) // 비활성화된 오브젝트를 찾았다면
+            {
+                return GrenadeList[i]; // 바로 반환
+            }
+
+            if (i == Count - 1) // 마지막 오브젝트까지 확인했고 모두 사용 중이라면
+            {
+                SetGrenade(); // 새로운 오브젝트 생성
+                return GrenadeList[Count]; // 새로 추가된 오브젝트 반환
             }
         }
         return null;

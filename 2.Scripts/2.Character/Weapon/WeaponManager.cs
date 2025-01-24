@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using DefineEnums;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SocialPlatforms.Impl;
 using UnityEngine.UIElements;
 
@@ -15,12 +17,15 @@ public class WeaponManager
 {
 
     private IWeapon[] Weapons;
+    public Dictionary<eWEAPONTYPE, SkillBase> WeaponSkills;
     public IWeapon Weapon;     // 접근점
     public eWEAPONTYPE NowWeaPonType;
     public int Att;
     Transform WeaponTransform;
     GameObject WeaponObj;
-    WeaponFactory WeaponFactoryObj;
+    private bool IsGrenadeMode;
+    private Coroutine GrenadeCoroutine;
+    public WeaponFactory WeaponFactoryObj { get; private set; }
 
     public WeaponManager()
     {
@@ -30,8 +35,13 @@ public class WeaponManager
             new HandGun(),
         };
         WeaponFactoryObj = new WeaponFactory();
-        //if (Shared.SharedIngameManager.PlayerObj != null)
-        //    WeaponTransform = Shared.SharedIngameManager.PlayerObj.transform.Find("weapon_r");
+        InitializeWeaponSkills();
+    }
+
+    private void InitializeWeaponSkills()
+    {
+        WeaponSkills = new Dictionary<eWEAPONTYPE, SkillBase>();
+        IsGrenadeMode = false;
     }
 
     public void Initialize(Transform playerWeaponTransform)
@@ -46,7 +56,7 @@ public class WeaponManager
         {
             int index = i + 1;
             GameObject obj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponItemInfo.Get(index).PrefabName);
-            WeaponFactoryObj.SetObject(obj , index);
+            WeaponFactoryObj.SetObject(obj, index);
         }
     }
 
@@ -64,11 +74,19 @@ public class WeaponManager
 
         NowWeaPonType = _WeaponType;
         Weapon = Weapons[(int)_WeaponType - 1];  // -1은 웨폰인덱스 0부터
-        
+
+        SetWeaponAniType(_WeaponType);
+
         WeaponFactoryObj.CreateObj(index, Shared.SharedTableManager.WeaponItemInfo.Get(index).PrefabName); // 무기 생성 및 공격력 설정
         Att = Shared.SharedTableManager.WeaponItemInfo.Get(index).Att;
-    }
 
+        SetWeaponDictionary(_WeaponType);
+
+        if (WeaponSkills.ContainsKey(_WeaponType)) // 스킬 초기화
+        {
+            WeaponSkills[_WeaponType].InitializeSkill();
+        }
+    }
 
 
     public void WeaponAttack()
@@ -76,10 +94,72 @@ public class WeaponManager
         Weapon.WeaponAttack();
     }
 
-
-
-    public void ChangeWeapon()
+    public void ThrowSkill(Vector3 _Position)
     {
-       
+        if (!IsGrenadeMode && NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN)
+        {
+            IsGrenadeMode = true;
+            if (GrenadeCoroutine != null)
+                Shared.SharedIngameManager.StopCoroutine(GrenadeCoroutine);
+            GrenadeCoroutine = Shared.SharedIngameManager.StartCoroutine(WaitForGrenadeTouchCoroutine());
+            Debug.Log(GrenadeCoroutine);
+        }
+    }
+
+    private void SetWeaponAniType(eWEAPONTYPE _WeaponType)
+    {
+        Animator animator = Shared.SharedIngameManager.AIPlayerObj.Animator;
+        switch (_WeaponType)
+        {
+            case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
+                animator.SetBool("IsGun", true);
+                animator.SetBool("IsSword", false);
+                break;
+            case eWEAPONTYPE.eWEAPONTYPE_SWORD:
+                animator.SetBool("IsSword", true);
+                animator.SetBool("IsGun", false);
+                break;
+        }
+    }
+
+    private void SetWeaponDictionary(eWEAPONTYPE _WeaponType)
+    {
+        if (_WeaponType == eWEAPONTYPE.eWEAPONTYPE_SWORD)
+        {
+            if (!WeaponSkills.ContainsKey(_WeaponType))
+                WeaponSkills.Add(eWEAPONTYPE.eWEAPONTYPE_SWORD, new SwordSkill());
+        }
+        else if (_WeaponType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN)
+        {
+            if (!WeaponSkills.ContainsKey(_WeaponType))
+                WeaponSkills.Add(eWEAPONTYPE.eWEAPONTYPE_HANDGUN, new HandGunSkill());
+        }
+    }
+
+    private IEnumerator WaitForGrenadeTouchCoroutine()
+    {
+        while (IsGrenadeMode)
+        {
+            if (Input.touchCount > 0)
+            {
+                Touch touch = Input.GetTouch(0);
+                if (touch.phase == TouchPhase.Ended)
+                {
+                    if (Weapon is IThrowable throwable)
+                    {
+                        throwable.ThrowGrenade(touch.position);
+                    }
+                    ResetGrenadeMode();
+                    yield break;
+                }
+            }
+            yield return null;
+        }
+    }
+
+    private void ResetGrenadeMode()
+    {
+        IsGrenadeMode = false;
+        GrenadeCoroutine = null;
     }
 }

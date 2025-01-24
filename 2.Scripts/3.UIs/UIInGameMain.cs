@@ -34,6 +34,7 @@ public class UIInGameMain : MonoBehaviour
 
     public void OnClickAttack()
     {
+        Debug.Log("Attack Button Clicked");
         AIPlayerObj.IsAttack = true;
     }
 

@@ -14,8 +14,9 @@ public class AIPlayer : AIBase, IPunObservable
     [SerializeField] float WalkSpeed = 2f;
     [SerializeField] float RunSpeed = 4.5f;
     [SerializeField] float JumpHeight = 3.0f;
-    [SerializeField] public Transform WeaponHolder;
-    
+    [SerializeField] public Transform WeaponHolder_r;
+    [SerializeField] public Transform WeaponHolder_l;
+
 
     Rigidbody PlayerRD;
     float RotY = 60;
@@ -158,20 +159,6 @@ public class AIPlayer : AIBase, IPunObservable
         }
     }
 
-    //void Rotate()
-    //{
-    //    float mouseX = Input.GetAxisRaw("Mouse X") * CurrentSpeed * Time.deltaTime;
-    //    float mouseY = Input.GetAxisRaw("Mouse Y") * CurrentSpeed * Time.deltaTime;
-
-    //    yRotation += mouseX;    // 마우스 X축 입력에 따라 수평 회전 값을 조정
-    //    xRotation -= mouseY;    // 마우스 Y축 입력에 따라 수직 회전 값을 조정
-
-    //    xRotation = Mathf.Clamp(xRotation, -90f, 90f);  // 수직 회전 값을 -90도에서 90도 사이로 제한
-
-    //    //PlayerObj.ActionCamaraObject.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0); // 카메라의 회전을 조절
-    //    transform.rotation = Quaternion.Euler(0, yRotation, 0);             // 플레이어 캐릭터의 회전을 조절
-    //}   
-
     void Jump()
     {
         if (!IsJumping)
@@ -191,7 +178,7 @@ public class AIPlayer : AIBase, IPunObservable
         NickName.text = PlayerPhotonView.Owner.NickName;
         UICameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
         WeaponEffectController = gameObject.GetComponentInChildren<WeaponEffectController>();
-        WeaponEffectController.GetWeaponParticle(eWEAPONTYPE.eWEAPONTYPE_SWORD);
+        WeaponEffectController.GetWeaponParticle(eWEAPONTYPE.eWEAPONTYPE_HANDGUN);
         //
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AniController = GetComponentInChildren<Animator>();
@@ -208,11 +195,12 @@ public class AIPlayer : AIBase, IPunObservable
 
         WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
         //
-        WeaponManager.Initialize(WeaponHolder);
+        WeaponManager.Initialize(WeaponHolder_r);
         WeaponManager.SetInitWeapon(); //기초무기세팅
-        WeaponManager.SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_SWORD);
+        WeaponManager.SetWeaponType(eWEAPONTYPE.eWEAPONTYPE_HANDGUN);
         WeaponDamage = WeaponManager.Att;
-        combatRange = (WeaponManager.NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_SWORD) ? 3 : 10;
+        combatRange = (WeaponManager.NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN) ? 3 : 10;
+        Shared.SharedIngameManager.PlayerObj.SetWeaponDamage();
         //
     }
 
@@ -251,24 +239,6 @@ public class AIPlayer : AIBase, IPunObservable
 
     protected override void Attack()
     {
-
-        switch (WeaponManager.NowWeaPonType)
-        {
-            case eWEAPONTYPE.eWEAPONTYPE_HANDGUN:
-                AniController.SetBool("IsGun", true);
-                if (AniController.GetBool("IsSword") == true)
-                {
-                    AniController.SetBool("IsSword", false);
-                }
-                break;
-            case eWEAPONTYPE.eWEAPONTYPE_SWORD:
-                AniController.SetBool("IsSword", true);
-                if (AniController.GetBool("IsGun") == true)
-                {
-                    AniController.SetBool("IsGun", false);
-                }
-                break;
-        }
         EnterCombat();
     }
     protected override void Death()
@@ -293,13 +263,18 @@ public class AIPlayer : AIBase, IPunObservable
         }
         if (/*Input.GetButtonDown("Fire1") ||*/ IsAttack)
         {
+            Debug.Log("IsAttack is true in ConversionCondition");
             WeaponManager.WeaponAttack();
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
             IsAttack = false;
         }
         if (IsSkill1 == true)
         {
-            Debug.Log(IsSkill1);
+            Debug.Log(WeaponManager.NowWeaPonType);
+            if (WeaponManager.NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN)
+            {
+                WeaponManager.ThrowSkill(WeaponHolder_l.position);
+            }
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_SKILL1);
             IsSkill1 = false;
         }
@@ -315,6 +290,7 @@ public class AIPlayer : AIBase, IPunObservable
         {
             PlayerObj.CharNowHP = 0;
             //GetComponent<CapsuleCollider>().enabled = false;
+            PlayerObj.IsDead = true;
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
             Debug.Log("YOU DIE");
         }
@@ -326,7 +302,8 @@ public class AIPlayer : AIBase, IPunObservable
     {
         if (_Other.CompareTag("DamageZone"))
         {
-            PlayerObj.ActionCamaraObject.StartHitShake(1);
+            //PlayerObj.ActionCamaraObject.StartHitShake(1);
+            Shared.SharedMainCamera.Shake(1);
             DamageDetectZone enemy = _Other.GetComponent<DamageDetectZone>();
             GetDamage(enemy.MonsterFinishedDamage);
         }
@@ -356,7 +333,7 @@ public class AIPlayer : AIBase, IPunObservable
             transform.rotation = (Quaternion)stream.ReceiveNext();
         }
     }
-    private GameObject FindNearestEnemy() // 가까운 적찾기
+    public GameObject FindNearestEnemy() // 가까운 적찾기
     {
         GameObject nearest = null;
         float minDistance = Mathf.Infinity;
@@ -364,6 +341,9 @@ public class AIPlayer : AIBase, IPunObservable
 
         int enemyLayerMask = 1 << LayerMask.NameToLayer("Enemy"); // "Enemy" 레이어의 마스크 생성
         Collider[] enemyColliders = Physics.OverlapSphere(currentPosition, 100f, enemyLayerMask);    // 특정 반경 내의 모든 콜라이더 찾기
+
+        if (enemyColliders == null)
+            return null;
 
         foreach (Collider enemyCollider in enemyColliders)
         {

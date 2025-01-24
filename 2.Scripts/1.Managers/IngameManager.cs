@@ -30,9 +30,9 @@ public class IngameManager : MonoBehaviour
     public Transform[] StartingPoint { get; private set; }
     public ItemManager ItemManager { get; private set; }
     // UI
+    public UIActionText UIActionText { get; private set; }
     UIStateMessageBox UiStateMsgBox;
     UITimerBox UiTimer;
-    UIActionText UIActionText;
     Inventory InventoryManager;
     GameObject PlayerGameObj;
 
@@ -141,7 +141,6 @@ public class IngameManager : MonoBehaviour
         ItemManager.Initialize();
         PlayerFactroy playerFactroy = new PlayerFactroy();
         PlayerFactroy.InitializeSpawnPoints();
-        PlayerWeaponManager = new WeaponManager();
         
         PlayTime = 0;
         NowPhaseNumber = 1;
@@ -154,6 +153,7 @@ public class IngameManager : MonoBehaviour
         AIPlayer = PlayerGameObj.GetComponent<AIPlayer>();
         PlayerPhotonView = PlayerGameObj.GetComponent<PhotonView>();
         PlayerGameObj.GetComponent<PhotonTransformView>();
+        PlayerWeaponManager = new WeaponManager();
         
 
         Player.ActionCamaraObject = Camera.main.GetComponent<ActionCamaraObj>();

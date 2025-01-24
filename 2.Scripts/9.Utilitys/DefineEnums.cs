@@ -114,6 +114,7 @@ namespace DefineEnums
         eEFFECTTYPE_TERRAINTOPOGRAPHICAL,
         eEFFECTTYPE_SWORD,
         eEFFECTTYPE_SWORD_SKILL1,
+        eEFFECTTYPE_HANDGUN_SKILL1,
         //eEFFECTTYPE_HandGun,
     }
 

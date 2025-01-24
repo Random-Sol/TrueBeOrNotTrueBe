@@ -29,6 +29,7 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
     protected Monster MonsterObj;
     protected Animator AniController;
    
+    public Animator Animator { get { return AniController; } }
 
     protected eANITYPECHAR NowAniType = eANITYPECHAR.eANITYPECHAR_IDLE;
 

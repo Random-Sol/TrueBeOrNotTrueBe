@@ -17,12 +17,17 @@ public static class Shared
     public static Inventory Inventory;
     //
     public static ActionCamaraObj ActionCamaraObj;
+    public static MainCamera MainCamera;
 
     public static ActionCamaraObj SharedActionCamaraObj
     {
         get { return ActionCamaraObj; }
     }
 
+    public static MainCamera SharedMainCamera
+    {
+        get { return MainCamera; }
+    }
     //
     public static PhotonMgr SharedPhotonMgr
     {

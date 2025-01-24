@@ -139,7 +139,6 @@ public class Player : CharacterBase
 
     public void SetWeaponDamage()
     {
-        Atk += WeaponManagerObj.Att;
         if (UiMiniInfoBox != null)  // UI 업데이트
         {
             UiMiniInfoBox.OpenBox(this);

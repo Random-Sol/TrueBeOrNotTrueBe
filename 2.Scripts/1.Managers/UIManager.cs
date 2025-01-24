@@ -32,6 +32,7 @@ public class UIManager : MonoBehaviour
 
     void Start()
     {
+        
     }
 
     public void InitScene(/*SceneName Scene*/)
