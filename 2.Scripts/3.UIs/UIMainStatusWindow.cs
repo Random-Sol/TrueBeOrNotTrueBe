@@ -10,27 +10,42 @@ public class UIMainStatusWindow : MonoBehaviour
     [SerializeField] TextMeshProUGUI TextName; // TextMeshProUGUI로 하는게 제일 정확
     [SerializeField] Slider HpBar;
 
-
+    Text PlayerName;
     Canvas MyCanvas;
     float PassTime;
-
-    void Update()  
+	void Update()  
     {
-        transform.LookAt(MyCanvas.worldCamera.transform);
+        if (Shared.SharedIngameManager.AIPlayerObj == null)
+        {
+            return;
+        }
+		if (this.gameObject.tag != "Player")
+			transform.LookAt(MyCanvas.worldCamera.transform);
         if (gameObject.activeSelf  == true)
         {
             PassTime += Time.deltaTime;
-            if (PassTime >= DefineUtility._visibleTime)
+            HpBar.gameObject.transform.rotation = Shared.IngameManager.PlayerObj.ActionCamaraObject.transform.rotation;
+			if (PassTime >= DefineUtility._visibleTime)
             {
                 gameObject.SetActive(false);
             }
         }
     }
 
+
+
+
     public void InitData(string _Name, float _Rate = 1)
     {
         MyCanvas = GetComponent<Canvas>();
-        TextName.text = _Name;
+        if (this.gameObject.tag == "Player")
+        {
+            PlayerName = GetComponentInChildren<Text>();
+            PlayerName.text = _Name;
+        }
+        else
+            TextName.text = _Name;
+  
         HpBar.value = _Rate;
         MyCanvas.worldCamera = Camera.main;
     }

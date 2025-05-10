@@ -4,7 +4,7 @@ using Photon.Pun;
 using Photon.Realtime;
 using System;
 
-public partial class PhotonMgr : MonoBehaviourPunCallbacks
+public partial class PhotonMgr : MonoBehaviourPunCallbacks 
 {
     public PhotonView PV;
     public bool IsStart { get; set; }
@@ -14,7 +14,6 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
         if (Shared.PhotonMgr == null)
         {
             Shared.PhotonMgr = this;
-
             DontDestroyOnLoad(gameObject);
         }
         IsStart = false;
@@ -62,6 +61,11 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
 
         Debug.Log(" Photon OnLobby ");
     }
+
+    //public void LeaveLobby()
+    //{
+    //    PhotonNetwork.LeaveLobby();
+    //}
 }
 
 // 1ÀÏÂ÷ Photon 

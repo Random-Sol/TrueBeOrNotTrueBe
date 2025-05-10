@@ -49,7 +49,7 @@ public class Player : CharacterBase
 
     public override int CharNowHP  { get { return NowHP; } set {NowHP = value; } }
 
-    public float XpRate { get { return (float)NowXp / (NextXp - PreXp); } }
+    public float XpRate { get { return (float)NowXp / (NextXp/* - PreXp*/); } }
     public bool IsManualCameraControl = false;
 
 
@@ -176,4 +176,22 @@ public class Player : CharacterBase
             UiMiniInfoBox.OpenBox(this);
         }
     }
+
+    public string GetATTValue() { return Atk.ToString(); }
+
+    public string GetDEFValue() { return Def.ToString(); }
+
+    public string GetRangeValue() 
+    {
+        return Shared.SharedTableManager.WeaponItemInfo.Get((int)(Shared.SharedIngameManager.PlayerWeaponManager.NowWeaPonType)).AttRange.ToString(); 
+    }
+
+    public string GetHPValue() { return Hp.ToString(); }
+
+    public string GetLevle() { return Level.ToString(); }
+
+    public string GetNowExp() { return NowXp.ToString(); }
+
+    public string GetTotalExp() { return NextXp.ToString(); }
+
 }

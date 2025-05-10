@@ -7,7 +7,7 @@ public class WeaponItem : ItemInfoBase
 {
     WeaponManager WeaponManager;
     int WeaponDamege;
-
+   
     public void Equip(int _Index)
     {
         eWEAPONTYPE type = (eWEAPONTYPE)_Index - 1;
@@ -20,4 +20,5 @@ public class WeaponItem : ItemInfoBase
         base.SetItemInfo(_Idx);
         WeaponDamege = WeaponManager.Att;
     }
+    
 }

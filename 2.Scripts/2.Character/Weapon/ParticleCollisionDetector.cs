@@ -6,9 +6,9 @@ public class ParticleCollisionDetector : MonoBehaviour
 {
     private WeaponEffectController WeaponController;
 
-    public void Initialize(WeaponEffectController _Controller)
+    public void Start()
     {
-        WeaponController = _Controller;
+        WeaponController = Shared.SharedIngameManager.AIPlayerObj.gameObject.GetComponentInChildren<WeaponEffectController>();
     }
 
     private void OnParticleCollision(GameObject _Other)

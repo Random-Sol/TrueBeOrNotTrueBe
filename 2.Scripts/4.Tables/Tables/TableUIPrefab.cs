@@ -57,3 +57,4 @@ public class TableUIPrefab : TableDataBase
         return true;
     }
 }
+//ÄÁÅÙÃ÷´Â »ó¼Ó

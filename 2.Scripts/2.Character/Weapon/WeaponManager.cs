@@ -2,10 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using DefineEnums;
+using Unity.VisualScripting;
+using UnityEditor.PackageManager;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.SocialPlatforms.Impl;
-using UnityEngine.UIElements;
+using static AIBase;
+
 
 public enum eWEAPONTYPE
 {
@@ -23,11 +24,15 @@ public class WeaponManager
     public int Att;
     Transform WeaponTransform;
     GameObject WeaponObj;
-    private bool IsGrenadeMode;
     private Coroutine GrenadeCoroutine;
+    private float GrenadeDelay = 0.52f;
+    private bool IsGrenadeMode;
+    private AvartarManager AvartartManagerObj;
     public WeaponFactory WeaponFactoryObj { get; private set; }
+	private FireCtrl MuzzleFlash;
 
-    public WeaponManager()
+
+	public WeaponManager()
     {
         Weapons = new IWeapon[]
         {
@@ -35,6 +40,7 @@ public class WeaponManager
             new HandGun(),
         };
         WeaponFactoryObj = new WeaponFactory();
+        AvartartManagerObj = Shared.SharedAvartartManager;
         InitializeWeaponSkills();
     }
 
@@ -42,7 +48,7 @@ public class WeaponManager
     {
         WeaponSkills = new Dictionary<eWEAPONTYPE, SkillBase>();
         IsGrenadeMode = false;
-    }
+	}
 
     public void Initialize(Transform playerWeaponTransform)
     {
@@ -57,12 +63,18 @@ public class WeaponManager
             int index = i + 1;
             GameObject obj = Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponItemInfo.Get(index).PrefabName);
             WeaponFactoryObj.SetObject(obj, index);
+			//if (obj.name == Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponItemInfo.Get((int)eWEAPONTYPE.eWEAPONTYPE_HANDGUN).PrefabName).name)
+   //         {
+   //             MuzzleFlash = obj.gameObject.GetComponentInChildren<FireCtrl>();
+   //             MuzzleFlash.enabled = false;
+			//	//MuzzleFlash.gameObject.SetActive(true);
+			//	Debug.Log(MuzzleFlash); 
+			//}
         }
     }
 
     public void SetWeaponType(eWEAPONTYPE _WeaponType)
     {
-        Debug.Log(WeaponTransform);
         if (WeaponTransform != null)
         {
             foreach (Transform child in WeaponTransform)
@@ -77,7 +89,7 @@ public class WeaponManager
 
         SetWeaponAniType(_WeaponType);
 
-        WeaponFactoryObj.CreateObj(index, Shared.SharedTableManager.WeaponItemInfo.Get(index).PrefabName); // 무기 생성 및 공격력 설정
+        GameObject obj = WeaponFactoryObj.CreateObj(index, Shared.SharedTableManager.WeaponItemInfo.Get(index).PrefabName); // 무기 생성 및 공격력 설정
         Att = Shared.SharedTableManager.WeaponItemInfo.Get(index).Att;
 
         SetWeaponDictionary(_WeaponType);
@@ -86,13 +98,27 @@ public class WeaponManager
         {
             WeaponSkills[_WeaponType].InitializeSkill();
         }
-    }
+        
+        AvartartManagerObj.SyncWeaponWithPlayer(_WeaponType, obj);
 
+
+		if (obj.name == Shared.SharedResPoolManager.GetWeaponPreFab(Shared.SharedTableManager.WeaponItemInfo.Get((int)eWEAPONTYPE.eWEAPONTYPE_HANDGUN).PrefabName).name)
+		{
+			MuzzleFlash = obj.gameObject.GetComponentInChildren<FireCtrl>();
+            //MuzzleFlash.enabled = false;
+			//MuzzleFlash.gameObject.SetActive(true);
+		}
+	}
 
     public void WeaponAttack()
     {
         Weapon.WeaponAttack();
-    }
+        if (NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN)
+        {
+			MuzzleFlash.Fire();
+		}
+       
+	}
 
     public void ThrowSkill(Vector3 _Position)
     {
@@ -102,7 +128,6 @@ public class WeaponManager
             if (GrenadeCoroutine != null)
                 Shared.SharedIngameManager.StopCoroutine(GrenadeCoroutine);
             GrenadeCoroutine = Shared.SharedIngameManager.StartCoroutine(WaitForGrenadeTouchCoroutine());
-            Debug.Log(GrenadeCoroutine);
         }
     }
 
@@ -140,18 +165,26 @@ public class WeaponManager
     {
         while (IsGrenadeMode)
         {
-            if (Input.touchCount > 0)
+            //Debug.Log(Input.touchCount); 이건 모바일환경에서만 확인이 가능하다
+            if (Input.GetMouseButtonDown(0))
             {
-                Touch touch = Input.GetTouch(0);
-                if (touch.phase == TouchPhase.Ended)
+                RaycastHit rHit;
+                Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+
+                int mask = 1 << LayerMask.NameToLayer("Map");
+                mask |= 1 << LayerMask.NameToLayer("Enemy");
+                if (Physics.Raycast(ray, out rHit, 20, mask))
                 {
+                    Shared.SharedIngameManager.AIPlayerObj.PlaySkillAnimation(eANITYPECHAR.eANITYPECHAR_SKILL1);
+                    yield return new WaitForSeconds(GrenadeDelay); 
                     if (Weapon is IThrowable throwable)
                     {
-                        throwable.ThrowGrenade(touch.position);
+                        throwable.ThrowGrenade(rHit.point);
                     }
                     ResetGrenadeMode();
                     yield break;
                 }
+
             }
             yield return null;
         }

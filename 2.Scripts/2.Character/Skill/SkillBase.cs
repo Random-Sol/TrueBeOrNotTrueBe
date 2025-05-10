@@ -15,10 +15,7 @@ public abstract class SkillBase
         HandleSkillCollision(other);
     }
 
-    public virtual void PlayAttackEffect()
-    {
-        
-    }
+    public virtual void PlayAttackEffect() { }
 
     protected virtual void InitializeParticleCollision(ParticleSystem[] particles)
     {

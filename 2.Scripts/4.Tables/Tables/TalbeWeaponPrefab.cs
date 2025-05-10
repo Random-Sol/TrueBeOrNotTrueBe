@@ -11,6 +11,9 @@ public class TalbeWeaponPrefab : TableDataBase
         public string PrefabName;
         public int Att;
         public int Skill1Damage;
+        public int AttRange;
+        public float AttCoolDown;
+        public float SkillCoolDown;
     }
 
     public Dictionary<int, Info> Dictionary = new Dictionary<int, Info>();
@@ -57,7 +60,9 @@ public class TalbeWeaponPrefab : TableDataBase
         _Reader.get(_Row, ref _Info.PrefabName);
         _Reader.get(_Row, ref _Info.Att);
         _Reader.get(_Row, ref _Info.Skill1Damage);
-
+        _Reader.get(_Row, ref _Info.AttRange);
+        _Reader.get(_Row, ref _Info.AttCoolDown);
+        _Reader.get(_Row, ref _Info.SkillCoolDown);
 
         return true;
     }

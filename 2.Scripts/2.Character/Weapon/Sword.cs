@@ -10,12 +10,14 @@ public class Sword : IWeapon
     private Player PlayerObj;
     private UIMiniInfoBox UIMiniInfoBox;
     private BoxCollider BoxCollider;
+    private float attackDistance;
 
     public Sword()
     {
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
         UIMiniInfoBox = Shared.SharedUIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
+        attackDistance = Shared.SharedTableManager.WeaponItemInfo.Get((int)(eWEAPONTYPE.eWEAPONTYPE_SWORD)).AttRange;
     }
 
     public void WeaponAttack()

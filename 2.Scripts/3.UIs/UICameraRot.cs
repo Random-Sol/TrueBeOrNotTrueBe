@@ -9,7 +9,7 @@ using UnityEngine.UI;
 public class UICameraRot : MonoBehaviour, IBeginDragHandler, IDragHandler
 {
 
-    public float RotationSpeed = 4f;
+    public float RotationSpeed = 20f;
 
     public Transform CamPivot;
     Vector3 BeginPos;

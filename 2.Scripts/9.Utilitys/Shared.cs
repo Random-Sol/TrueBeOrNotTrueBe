@@ -15,64 +15,50 @@ public static class Shared
     public static PhotonMgr PhotonMgr;
     public static SceneManager SceneManager;
     public static Inventory Inventory;
+    public static AvartarManager AvartartManager;
     //
     public static ActionCamaraObj ActionCamaraObj;
     public static MainCamera MainCamera;
-
+    public static MinimapCamera MinimapCamera;
     public static ActionCamaraObj SharedActionCamaraObj
-    {
-        get { return ActionCamaraObj; }
-    }
+    { get { return ActionCamaraObj; } }
 
     public static MainCamera SharedMainCamera
-    {
-        get { return MainCamera; }
-    }
+    { get { return MainCamera; } }
     //
     public static PhotonMgr SharedPhotonMgr
-    {
-        get { return PhotonMgr; }
-    }
+    { get { return PhotonMgr; } }
 
     public static ResPoolManager SharedResPoolManager  // ½Ì±ÛÅæ Unity Ver
-    {
-        get { return ResPoolManager; }
-    }
+    { get { return ResPoolManager; } }
 
     public static IngameManager SharedIngameManager
-    {
-        get { return IngameManager; }
-    }
+    { get { return IngameManager; } }
 
     public static UIManager SharedUIManager
-    {
-        get { return UIManager; }
-    }
+    { get { return UIManager; } }
 
     public static EnemyFactoryManager SharedEnemyFactoryManager
-    {
-        get { return EnemyFactoryManager; }
-    }
+    { get { return EnemyFactoryManager; } }
 
     public static SoundManager SharedSoundManager
-    {
-        get { return SoundManager; }
-    }
+    { get { return SoundManager; } }
 
     public static TableDataBase SharedTableDataBase
-    {
-        get { return TableDataBase; }
-    }
+    { get { return TableDataBase; } }
+
     public static TableManager SharedTableManager
-    {
-        get { return TableManager; }
-    }
+    { get { return TableManager; } }
+
     public static SceneManager SharedSceneManager
-    {
-        get { return SceneManager; }
-    }
+    { get { return SceneManager; } }
+
     public static Inventory SharedInventory
-    {
-        get { return Inventory; }
-    }
+    { get { return Inventory; } }
+
+    public static AvartarManager SharedAvartartManager
+    { get { return AvartartManager; } }
+
+    public static MinimapCamera SharedMinimapCamera
+    { get { return MinimapCamera; } }
 }

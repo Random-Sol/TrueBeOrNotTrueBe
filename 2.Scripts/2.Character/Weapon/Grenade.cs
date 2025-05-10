@@ -6,7 +6,6 @@ public class Grenade : MonoBehaviour
 {
     private SkillBase ExplosionEffect;
     private bool HasExploded = false;
-    private bool IsInitialized = false;  // 초기화 체크 플래그 추가
 
     private void Start()
     {
@@ -16,9 +15,8 @@ public class Grenade : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!HasExploded && (collision.gameObject != Shared.SharedIngameManager.AIPlayerObj))
+        if (!HasExploded && (collision.gameObject != Shared.SharedIngameManager.AIPlayerObj.gameObject))
         {
-            Debug.Log($"Collision with: {collision.gameObject.name}, Tag: {collision.gameObject.tag}");  // 디버그용
             Explode();
         }
     }
@@ -26,11 +24,21 @@ public class Grenade : MonoBehaviour
     private void Explode()
     {
         HasExploded = true;
-
+        
         ExplosionEffect.PlaySkillEffect(/*transform.position*/);
 
+        Rigidbody rd = GetComponent<Rigidbody>();
+        rd.velocity = Vector3.zero;
+        rd.useGravity = false;
+        rd.isKinematic = true;
+        StartCoroutine(DeactivateAfterPlay());
         
-        gameObject.SetActive(false); // 수류탄 오브젝트 비활성화
+    }
+
+    IEnumerator DeactivateAfterPlay()
+    {
+        yield return new WaitForSeconds(1f);
+        gameObject.SetActive(false);
         HasExploded = false;
     }
 }

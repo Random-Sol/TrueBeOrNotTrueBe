@@ -35,6 +35,7 @@ public class Monster : CharacterBase
     public eROAMMINGTYPE MyRoamType { get; set; }
     int WaitSelectRate = 55;
     int NextIndex;
+    public int FullHp { get { return Hp; } }
     public eMONSTERTYPE MonsterType { get; set; }
     // ½ºÅÝ
     public int GiveXp { get; set; }
@@ -59,6 +60,7 @@ public class Monster : CharacterBase
         int att = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Att;
         int def = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).Def;
         int hp = Shared.SharedTableManager.MonsterInfo.Get(_Charindex).HP;
+
 
         InitStart(name, att, def, hp);
         NowHP = hp;
@@ -89,6 +91,7 @@ public class Monster : CharacterBase
         UiMiniStatWnd.InitData(name);
         UiMiniStatWnd.WindowVisible(false);
         IsDead = false;
+
     }
 
     int GetPerType(string _TpyeName)

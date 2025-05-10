@@ -1,6 +1,7 @@
 using DefineEnums;
 using System.Collections;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
@@ -14,6 +15,7 @@ public class AIMonster : AIBase
     [SerializeField] protected float MaxWaitTime = 12f;
     [SerializeField] protected float MinWaitTime = 4.2f;
     [SerializeField] protected float AttackDistance = 2.5f;
+    
     //테스트
     [SerializeField] eANITYPECHAR type;
     [SerializeField] NavMeshAgent agent;
@@ -23,6 +25,7 @@ public class AIMonster : AIBase
     protected Rigidbody MonsterRigidbody;
     private float TimetoReceiveDamage = 0.3f;
     private float CheckTimetoReceiveDamage;
+    private UIFactory UIFactoryObj;
 
 
     // 정보
@@ -34,8 +37,12 @@ public class AIMonster : AIBase
     protected bool IsReverse;
     protected int NextAttackID;
     protected float DistanceToPlayer;
+    private bool IsDeadAct;
 
-    public override void Init()
+    private float TimetoWalkTime;
+	public EnemyFactoryManager OriginFactory { get; set; }
+
+	public override void Init()
     {
         TargetPlayer = Shared.SharedIngameManager.PlayerObj.transform;
         MonsterObj = GetComponent<Monster>();
@@ -45,7 +52,15 @@ public class AIMonster : AIBase
         //
         agent = NavAgent;
         //
-    }
+        NavAgent.enabled = true;
+        MonsterObj.enabled = true;
+		IsDeadAct = false;
+
+        UIFactoryObj = Shared.SharedUIManager.UIFactoryObj;
+		int index = Shared.SharedTableManager.UIPrefab.Get(16).Index;
+		GameObject obj = Shared.SharedResPoolManager.GetUIPreFab(Shared.SharedTableManager.UIPrefab.Get(index).PrefabName);
+		UIFactoryObj.SetObject(obj, index, 5, MonsterObj.MonUiMiniStatWnd.transform);
+	}
 
     public virtual void Hitting(eHITPOSTYPE _Hitpos, int _Damage, Transform _Target)
     {
@@ -58,45 +73,45 @@ public class AIMonster : AIBase
         {
             finalDam += DefineEnums.DefineUtility._criticalMagnificaiton;
         }
-        MonsterObj.CharNowHP -= ((finalDam -= MonsterObj.FinishedDefence) < 0) ? 1 : finalDam;
+        //MonsterObj.CharNowHP -= ((finalDam - MonsterObj.FinishedDefence) < 0) ? 1 : finalDam;
+        StartCoroutine(TakeDamage(finalDam));
 
-        if (MonsterObj.CharNowHP <= 0)
-        {
-            MonsterObj.CharNowHP = 0;
-            MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate);
-            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
-            for (int n = 0; n < MonsterObj.SensorList.Count; n++)
-            {
-                MonsterObj.SensorList[n].DisableTrigger();
-            }
-            Destroy(gameObject, DefineEnums.DefineUtility._timeDisapperBody);
-            TargetPlayer.GetComponent<Player>().TakeXp(MonsterObj.GiveXp);
-            Shared.IngameManager.AddKill();
-            return;
-        }
-        MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate); // 맞을때 hp가 보이게하는 것
+
+		GameObject damagePopupObj = UIFactoryObj.GetObject(Shared.SharedTableManager.UIPrefab.Get(16).PrefabName, 16);
+        Debug.Log(damagePopupObj);
+		DamagePopUP damagePopup = damagePopupObj.GetComponent<DamagePopUP>();
+		Debug.Log(damagePopup);
+		if (!damagePopup.gameObject.activeSelf)
+			damagePopup.gameObject.SetActive(true);
+		Debug.Log(damagePopupObj.activeSelf);
+
+		
+
+		damagePopup.Setup(finalDam);
 
         if (DistanceToPlayer <= AttackDistance)
         {
-            // 공격 시작하는 내용
-            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK); // 공격 시작하는 내용
         }
         else
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RUN);// 플레이어에게 이동하는 내용
-            NavAgent.SetDestination(TargetPlayer.position);                                       // 링크 주변과 이어져 상호작용하는게 있다.ex 주변적도 같이 공격하는 등
+            NavAgent.SetDestination(TargetPlayer.position);   
         }
-        //Debug.Log(hispos);
     }
 
 
     public void StartAttack(int _Id)
     {
+        if (Shared.SharedIngameManager.PlayerObj.IsDead)
+            { return; }
         MonsterObj.ZoneList[_Id].ZoneOnOff(true);
     }
 
     public void EndAttack(int _Id)
     {
+        if (Shared.SharedIngameManager.PlayerObj.IsDead)
+            { return; }
         if (MonsterObj.IsDead)
         {
             return;
@@ -158,21 +173,23 @@ public class AIMonster : AIBase
                 return transform.position; // 기본값 반환
         }
 
-        return MonsterObj.RoammingList[NextIndex];
+        Vector3 targetPos = MonsterObj.RoammingList[NextIndex];
+
+        Vector2 randomOffset = Random.insideUnitCircle * 1.5f;
+        return targetPos + new Vector3(randomOffset.x, 0, randomOffset.y);
     }
 
     public override void UpdateAI()
     {
         if (MonsterObj.IsDead)
         {
-            return;
+            if(IsDeadAct)
+                Death();
+			return;
         }
-
-        //if (!NavAgent.isOnNavMesh)
-        //{
-        //    return;
-        //}
+        
         CheckTimetoReceiveDamage += Time.deltaTime;
+        TimetoWalkTime += Time.deltaTime;
         if (TargetPlayer != null)
         {
             TargetPlayer.position = Shared.SharedIngameManager.PlayerObj.transform.position;
@@ -180,8 +197,6 @@ public class AIMonster : AIBase
         }
 
         base.UpdateAI();
-
-        //if (Vector3.Distance(transform.position, _roammingList[_nextIndex]) <= (_navAgent.speed * Time.deltaTime)) 이게 전에 배운거
 
         if (!IsSelectAct)
         {
@@ -239,6 +254,11 @@ public class AIMonster : AIBase
         {
             IsSelectAct = false;
         }
+        else if (TimetoWalkTime >= MaxWaitTime - MinWaitTime) 
+        {
+            NavAgent.destination = GetNextPosition();
+            TimetoWalkTime = 0;
+        }
     }
 
     protected override void Run()
@@ -253,6 +273,12 @@ public class AIMonster : AIBase
 
     protected override void Attack()
     {
+        if (Shared.SharedIngameManager.PlayerObj.IsDead)
+        {
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_WALK);
+            GetNextPosition();
+            return;
+        }
         if (DistanceToPlayer <= NavAgent.stoppingDistance)
         {
             transform.LookAt(TargetPlayer); // 밀려서 옆으로 빠질수도있으니깐 계속 플레이어방향을 보게한다.
@@ -266,26 +292,92 @@ public class AIMonster : AIBase
     }
     protected override void Death()
     {
-        AniController.SetTrigger("DeadAct");
+		
+		AniController.SetTrigger("DeadAct");
         NavAgent.enabled = false;
+        MonsterObj.enabled = false;
         MonsterObj.IsDead = true;
+        IsDeadAct = false;
     }
-    //private void OnTriggerEnter(Collider _Other)
-    //{
-    //    if (_Other.CompareTag("WeaponDamageZone") && (CheckTimetoReceiveDamage >= TimetoReceiveDamage))
-    //    {
-    //        Debug.Log(Shared.SharedIngameManager.PlayerObj.FinishedDamage);
 
-    //        StrikeDetectSensor[] senser = this.MonsterObj.GetComponentsInChildren<StrikeDetectSensor>();
-    //        senser[(int)eHITPOSTYPE.HITPOSTYPE_BODY].TouchTheSensor(Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
-    //        CheckTimetoReceiveDamage = 0;
-    //        //Hitting(eHITPOSTYPE.HITPOSTYPE_BODY, Shared.SharedIngameManager.PlayerObj.FinishedDamage, TargetPlayer.transform);
-    //        this.NavAgent.velocity = Vector3.zero;
-    //        //}
-    //    }
-    //}
+	private IEnumerator ReturnToPoolAfterDelay(float delay)
+	{
+		yield return new WaitForSeconds(delay);
 
-  
+		if (this.OriginFactory != null)
+		{
+			this.OriginFactory.ReturnToPool(gameObject);
+		}
+		else
+		{
+			gameObject.SetActive(false);
+		}
+        ResetMonster();
+	}
+
+	private void ResetMonster()
+    {
+        // 몬스터 상태 초기화
+        MonsterObj.CharNowHP = MonsterObj.FullHp;
+        MonsterObj.IsDead = false;
+        NavAgent.enabled = true;
+        MonsterObj.enabled = true;
+		IsDeadAct = false;
+
+		// 센서 재활성화
+		for (int n = 0; n < MonsterObj.SensorList.Count; n++)
+        {
+            MonsterObj.SensorList[n].EnableTrigger();
+        }
+        ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_IDLE);
+    }
+
+    private IEnumerator TakeDamage(int _FinalDam)
+    {
+		if (MonsterObj.IsDead)
+			yield break;
+
+		float tickDam = 0;
+        float damagePerTick = _FinalDam / 10f; // 데미지를 10번에 나눠서 처리
+        float delayPerTick = 0.1f; // 각 tick마다의 대기 시간
+
+        while (tickDam < _FinalDam && !MonsterObj.IsDead)
+        {
+            int remainingDamage = _FinalDam - (int)tickDam;
+            int actualDamage = Mathf.Min((int)damagePerTick, remainingDamage);
+
+            int damageToApply = ((actualDamage - MonsterObj.FinishedDefence) < 0) ? 1 : actualDamage;
+            MonsterObj.CharNowHP -= damageToApply;
+
+			if (MonsterObj.CharNowHP <= 0)
+			{
+				MonsterObj.CharNowHP = 0;
+				for (int n = 0; n < MonsterObj.SensorList.Count; n++)
+				{
+					MonsterObj.SensorList[n].DisableTrigger();
+				}
+                foreach (DamageDetectZone zone in MonsterObj.ZoneList)
+                {
+					zone.ZoneOnOff(true);
+				}
+				MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate);
+				ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
+				IsDeadAct = true;
+				StartCoroutine(ReturnToPoolAfterDelay(DefineEnums.DefineUtility._timeDisapperBody));
+				TargetPlayer.GetComponent<Player>().TakeXp(MonsterObj.GiveXp);
+				Shared.IngameManager.AddKill(MonsterObj.MonsterType);
+                Shared.SharedIngameManager.ItemManager.DropItem(MonsterObj.MonsterType, this.transform);
+                MonsterObj.IsDead = true;
+				break;
+			}
+				
+            tickDam += actualDamage; // 실제로 적용된 데미지를 tickDam에 추가
+            MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate); // UI 업데이트
+
+			yield return new WaitForSeconds(delayPerTick); // 일정한 대기 시간
+        }
+    }
 }
 // https://daekyoulibrary.tistory.com/entry/Unity-3D-%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98-%EB%A3%A8%ED%8A%B8-%EB%AA%A8%EC%85%98Root-Motion%EC%9D%B4-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%BCTransform-%EA%B0%92%EC%9D%84-%EB%B3%80%EA%B2%BD-%EC%8B%9C%ED%82%A4%EB%A9%B0-%EB%B0%9C%EC%83%9D%ED%95%9C-%EB%B2%84%EA%B7%B8
 // 애니메이션 끝난 후 자동으로 이동하던거 이거보고 고침
+// 2025 01 25 여기에[ 일정이상시간동안 목적지에 도착하지못하면 다음 목적지 값을 가져오게 만들어야한다.

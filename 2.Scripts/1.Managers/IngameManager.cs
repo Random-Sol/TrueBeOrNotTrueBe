@@ -5,6 +5,7 @@ using DefineEnums;
 using System.Threading;
 using static UnityEngine.ParticleSystem;
 using Photon.Pun;
+using TMPro.Examples;
 
 
 public class IngameManager : MonoBehaviour
@@ -20,12 +21,14 @@ public class IngameManager : MonoBehaviour
     int NowPhaseNumber;
     string StageName;
     public int NowParameter { get; private set; }
+    public int NowStageNum { get; private set; }
 
     Player Player;
     AIPlayer AIPlayer;
     ActionCamaraObj ActionCamera;
     PhotonView PlayerPhotonView;
-
+	public Dictionary<eMONSTERTYPE, int> KilCountByMonster { get; private set; }
+	public QuestManager QuestManagerObj { get; private set; }
     public WeaponManager PlayerWeaponManager { get; private set; }
     public Transform[] StartingPoint { get; private set; }
     public ItemManager ItemManager { get; private set; }
@@ -35,6 +38,7 @@ public class IngameManager : MonoBehaviour
     UITimerBox UiTimer;
     Inventory InventoryManager;
     GameObject PlayerGameObj;
+    GameObject TargetPoint;
 
     public Player PlayerObj { get { return Player; } }
     public AIPlayer AIPlayerObj { get { return AIPlayer; } }
@@ -44,7 +48,8 @@ public class IngameManager : MonoBehaviour
     public GameObject InventoryRootObj { get { return ItemManager.InventoryRoot.gameObject; } }
     public GameObject DropRootObj { get { return ItemManager.DroppedItemRoot.gameObject; } }
 
-    void Awake()
+    public EnemyFactoryManager[] EnemyFactoryManagerObj { get { return EnemyFactoryManagerList; } }
+	void Awake()
     {
         if (Shared.IngameManager == null)
             Shared.IngameManager = this;
@@ -53,16 +58,6 @@ public class IngameManager : MonoBehaviour
         itemManagerObj.transform.SetParent(transform);
         ItemManager = itemManagerObj.AddComponent<ItemManager>();
         //
-    }
-
-    void Start() // 
-    {
-        
-    }
-
-    void Update()
-    {
-
     }
     
     void LateUpdate()
@@ -111,33 +106,24 @@ public class IngameManager : MonoBehaviour
 
     void SettingStageProg(int _Index)
     {
-        //TableBase tBase = Shared.SharedGameTableManager.Get(TableName.StageInfoTalbe);
-        //int spawnEndmyIndex = tBase.ToI(_Index, StageInfoTalbe.Index.CharInfoIndex.ToString());
         int spawnEndmyIndex = Shared.SharedTableManager.MonsterInfo.Get(2).Index; // 뮤탄트
 
         EnemyFactoryManagerList = GameObject.FindObjectsOfType<EnemyFactoryManager>(); // 복수형으로 받아올 수 있다.
         for (int n = 0; n < EnemyFactoryManagerList.Length; n++)
         {
             EnemyFactoryManagerList[n].InitSet(spawnEndmyIndex);
-            
         }
-
-        //ProgType = (eGAMEPROGTYPE)System.Enum.Parse(typeof(eGAMEPROGTYPE), tBase.ToS(_Index, StageInfoTalbe.Index.progType.ToString())); // 이름을가지고 Enum을 받아올수 있는 방법
-        //Param1 = tBase.ToI(_Index, StageInfoTalbe.Index.Phase1Coundition.ToString());
-        //Param2 = tBase.ToI(_Index, StageInfoTalbe.Index.Phase2Coundition.ToString());
-        //StageName = tBase.ToS(_Index, StageInfoTalbe.Index.StageName.ToString());
-
         ProgType = (eGAMEPROGTYPE)System.Enum.Parse(typeof(eGAMEPROGTYPE), Shared.SharedTableManager.StageInfo.Get(_Index).ProgType); // 이름을가지고 Enum을 받아올수 있는 방법
         Param1 = Shared.SharedTableManager.StageInfo.Get(_Index).Phase1Coundition;
         Param2 = Shared.SharedTableManager.StageInfo.Get(_Index).Phase2Coundition;
         StageName = Shared.SharedTableManager.StageInfo.Get(_Index).StageName;
-        
     }
 
     // public
     public void InitializeGame(int _StageNum)
     {
         NowGameState = eINGAMESTATE.eINGAMESTATE_INITIALIZE;
+        NowStageNum = _StageNum;
         ItemManager.Initialize();
         PlayerFactroy playerFactroy = new PlayerFactroy();
         PlayerFactroy.InitializeSpawnPoints();
@@ -154,8 +140,11 @@ public class IngameManager : MonoBehaviour
         PlayerPhotonView = PlayerGameObj.GetComponent<PhotonView>();
         PlayerGameObj.GetComponent<PhotonTransformView>();
         PlayerWeaponManager = new WeaponManager();
+        //
+        QuestManagerObj = new QuestManager();
+        QuestManagerObj.InitializeStageQuests(_StageNum);
         
-
+        //
         Player.ActionCamaraObject = Camera.main.GetComponent<ActionCamaraObj>();
         //Camera.main.GetComponent<UIActionController>();
         GameObject go = GameObject.FindGameObjectWithTag("CameraPositionList");
@@ -168,22 +157,18 @@ public class IngameManager : MonoBehaviour
         InventoryManager = Shared.SharedUIManager.Get<Inventory>(eINGAMEUINAME.eINGAMEUINAME_UIINVENTORTY);
         //
         Player.InitSetData("홍길동", 1, box);
-        if (AIPlayer != null)
-        {
-            AIPlayer.Init();
-        }
-        
-        
+        if (AIPlayer != null) { AIPlayer.Init(); }
         //
 
         // 테스트
         //MapExamineCamera(); 카메라무빙하는거
-        PlayGame(); // 테스트때문에 바로 플레이
+        NowGameState = eINGAMESTATE.eINGAMESTATE_PLAY; // 테스트때문에 바로 플레이
 
         StartCoroutine(StartingGame());
-        //
+        Shared.SharedMainCamera.ZoomEndStage(0.2f,0.5f,0.2f,0.2f,0.2f, gameObject.transform.position);
+		//
 
-    }
+	}
 
     public void MapExamineCamera()
     {
@@ -229,7 +214,7 @@ public class IngameManager : MonoBehaviour
 
         for (int n = 0; n < EnemyFactoryManagerList.Length; n++)
         {
-            EnemyFactoryManagerList[n].DestroySpawnObj();
+            EnemyFactoryManagerList[n].StopSpawnObj();
         }
 
         Player.StatMovement();
@@ -243,18 +228,21 @@ public class IngameManager : MonoBehaviour
         {
             UiStateMsgBox.Open("YOU DIE...");
         }
-
+        else
+            UiStateMsgBox.Open("Stage Clear!!");
     }
 
     public void ResultGame()
     {
         NowGameState = eINGAMESTATE.eINGAMESTATE_RESULT;
-    }
+        UiStateMsgBox.Close();
 
-    IEnumerator StartingGame()
+		UIResultBox resultBox = Shared.UIManager.Get<UIResultBox>(eINGAMEUINAME.eINGAMEUINAME_RESULTBOX);
+        resultBox.Open();
+	}
+
+	IEnumerator StartingGame()
     {
-        WaitForSeconds deltatime = new WaitForSeconds(Time.deltaTime);
-
         while (NowGameState != eINGAMESTATE.eINGAMESTATE_RESULT)
         {
             switch (NowGameState)
@@ -281,8 +269,7 @@ public class IngameManager : MonoBehaviour
                         {
                             EndGmae();
                         }
-
-                        if (NowPhaseNumber == 1)
+                        else if (NowPhaseNumber == 1)
                         {
                             InterMissionGmae();
                         }
@@ -296,28 +283,51 @@ public class IngameManager : MonoBehaviour
                     break;
                 case eINGAMESTATE.eINGAMESTATE_END:
                     CheckTime += Time.deltaTime;
-                    if (CheckTime >= 1.4f)
+                    if (CheckTime >= 5f)
                     {
                         ResultGame();
                     }
                     break;
                 case eINGAMESTATE.eINGAMESTATE_RESULT:
+
                     break;
             }
-            yield return deltatime;
+            yield return null;
         }
-
 
         yield return null;
     }
 
-    public void AddKill()
+
+    public void AddKill(eMONSTERTYPE _Type)
     {
-        switch (ProgType)
+        if (KilCountByMonster == null)
         {
-            case eGAMEPROGTYPE.eGAMEPROGTYPE_KILLCOUNT:
+            KilCountByMonster = new Dictionary<eMONSTERTYPE, int>();
+            for (int i = 1; i < (int)eMONSTERTYPE.MaxCount; i++)
+            {
+                KilCountByMonster[(eMONSTERTYPE)i] = 0;
+            }
+        }
+        //switch (ProgType)
+        //{
+        //    case eGAMEPROGTYPE.eGAMEPROGTYPE_KILLCOUNT:
+        //        NowParameter++;
+        //        break;
+        //}
+        switch(_Type)
+        {
+            case eMONSTERTYPE.eMONSTERTYPE_MUTANT:
+                KilCountByMonster[eMONSTERTYPE.eMONSTERTYPE_MUTANT]++;
+                NowParameter++;
+                break;
+            case eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1:
+                KilCountByMonster[eMONSTERTYPE.eMONSTERTYPE_ZOMBIE1]++;
                 NowParameter++;
                 break;
         }
+
+        QuestManagerObj.UpdateQuestProgress((int)eQUESTTYPE.eQUESTTYPE_KILL_MONSTER, 1);
     }
+
 }

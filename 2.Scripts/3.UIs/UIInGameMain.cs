@@ -8,11 +8,28 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
+public enum eButton
+{
+    PausedButton = 0,
+    InventoryButton ,
+    MinimapBotton,
+    CharinfoButton,
+    MissionBoutton,
+    AttackButton,
+    Skill1Button,
+    PotionButton,
+    RunButton,
+    JumpButton,
+}
+
 public class UIInGameMain : MonoBehaviour
 {
+    [SerializeField] Button[] buttons;
     AIPlayer AIPlayerObj;
     Image RunImage;
     Color RunImageBaseColor;
+    UIQuestBox QuestBox;
+    UIQuestWindow QuestWindow;
     public Canvas MainCanvas { get; private set; }
 
     private void Awake()
@@ -34,7 +51,6 @@ public class UIInGameMain : MonoBehaviour
 
     public void OnClickAttack()
     {
-        Debug.Log("Attack Button Clicked");
         AIPlayerObj.IsAttack = true;
     }
 
@@ -45,7 +61,10 @@ public class UIInGameMain : MonoBehaviour
 
     public void OnClickPotion()
     {
+        if (AIPlayerObj.PotionCount > 0 )
+        {
 
+        }
     }
 
     public void OnClickInventory()
@@ -55,12 +74,47 @@ public class UIInGameMain : MonoBehaviour
     }
     public void OnClickMiniMap()
     {
-
         UIMiniMapWnd wnd = Shared.UIManager.Get<UIMiniMapWnd>(eINGAMEUINAME.eINGAMEUINAME_MINIMAPWINDOW);
 
         wnd.Open(Shared.SharedTableManager.StageInfo.Get(1).StageName);
-        Debug.Log(Shared.SharedTableManager.StageInfo.Get(1).Index);
+    }
+    public void OnClickCharInfo()
+    {
+        UICharInfoWindow wnd = Shared.UIManager.Get<UICharInfoWindow>(eINGAMEUINAME.eINGAMEUINAME_CHARINFOWINDOW);
 
+        wnd.Open();
+    }
+
+    public void OnClickQuestWindow()
+    {
+        QuestBox = Shared.SharedUIManager.Get<UIQuestBox>(DefineEnums.eINGAMEUINAME.eINGAMEUINAME_QUESTBOX);
+        QuestWindow = Shared.SharedUIManager.Get<UIQuestWindow>(DefineEnums.eINGAMEUINAME.eINGAMEUINAME_QUESTWINDOW);
+        QuestWindow.gameObject.SetActive(!QuestWindow.gameObject.activeSelf);
+        //QuestBox.transform.SetParent(QuestWindow.QuestContentTransform, false);
+
+        //QuestWindow.ClearQuestBoxes();
+        if (QuestWindow.gameObject.activeSelf == true)
+        {
+            buttons[(int)eButton.MissionBoutton].image.sprite = Shared.SharedSceneManager.GetSpriteAtlas("IconAtlas", "Crosshair_27");
+            //QuestBox.Open();
+            //TableQuestInfo.Info questInfo = Shared.SharedTableManager.QuestInfo.Get(Shared.SharedIngameManager.NowStageNum);
+            //QuestBox.Initialize(questInfo, Shared.SharedIngameManager.QuestManagerObj.GetCurrentProgress(questInfo.Index));
+            
+            List<TableQuestInfo.Info> stageQuests = Shared.SharedIngameManager.QuestManagerObj.ActiveQuests;
+            //SharedTableManager.QuestInfo.GetQuestsFromStage(Shared.SharedIngameManager.NowStageNum); // 현재 스테이지의 모든 퀘스트 가져오기
+            List<UIQuestBox> boxes = QuestWindow.QuestBoxList;
+            foreach (UIQuestBox box in boxes)
+            {
+                box.transform.SetParent(QuestWindow.QuestContentTransform, false);
+                box.Open();
+                //newQuestBox.Initialize(questInfo, Shared.SharedIngameManager.QuestManagerObj.GetCurrentProgress(questInfo.Index));
+            }
+        }
+        else
+        {
+            buttons[(int)eButton.MissionBoutton].image.sprite = Shared.SharedSceneManager.GetSpriteAtlas("IconAtlas", "White Book 2");
+            QuestBox.Close();
+        }
     }
 
     public void OnClickRun()
@@ -68,18 +122,11 @@ public class UIInGameMain : MonoBehaviour
         if (AIPlayerObj.IsRun == true)
         {
             AIPlayerObj.IsRun = false;
-        }
-        else
-        {
-            AIPlayerObj.IsRun = true;
-        }
-
-        if (AIPlayerObj.IsRun)
-        {
             RunImage.color = Color.black;
         }
         else
         {
+            AIPlayerObj.IsRun = true;
             RunImage.color = RunImageBaseColor;
         }
     }
@@ -112,5 +159,4 @@ public class UIInGameMain : MonoBehaviour
         //    uiCameraRotObj.YAngle = currentRotation.eulerAngles.y;
         //}
     }
-
 }

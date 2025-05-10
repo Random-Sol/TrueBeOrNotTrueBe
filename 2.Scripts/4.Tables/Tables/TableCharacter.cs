@@ -24,15 +24,15 @@ public class TableCharacter : TableDataBase
         return null;
     }
 
-    //public void Init_Binary(string _Name)
-    //{
-    //    Load_Binary<Dictionary<int, Info>>(_Name, ref Dictionary);
-    //}
+    public void Init_Binary(string _Name)
+    {
+        Load_Binary<Dictionary<int, Info>>(_Name, ref Dictionary);
+    }
 
-    //public void Save_Binary(string _Name)
-    //{
-    //    Save_Binary(_Name, Dictionary);
-    //}
+    public void Save_Binary(string _Name)
+    {
+        Save_Binary(_Name, Dictionary);
+    }
 
     public void Init_CSV(string _Name, int _Row, int _Col) //row는 가로줄 시작지점// col도 시작지점을 설절
     {

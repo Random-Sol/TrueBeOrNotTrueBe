@@ -8,14 +8,16 @@ using Unity.VisualScripting;
 public class UIManager : MonoBehaviour
 {
 
-    Dictionary<eINGAMEUINAME, object> UiList;
-    Transform Root;
-    Camera UiCamera;
-    public Canvas MainFrame { get; set; }
+	private Dictionary<eINGAMEUINAME, object> UiList;
+	private Transform Root;
+	private Camera UiCamera;
+
+	public Canvas MainFrame { get; set; }
 
     bool Paused;
 
     public bool IsPaused { get { return Paused; } set { Paused = value;  } }
+	public UIFactory UIFactoryObj { get; private set; }
 
     public Camera UiCam { get { return UiCamera; } }
 
@@ -28,7 +30,8 @@ public class UIManager : MonoBehaviour
 
         DontDestroyOnLoad(this.gameObject);
         UiList = new Dictionary<eINGAMEUINAME, object>();
-    }
+		UIFactoryObj = new UIFactory();
+	}
 
     void Start()
     {

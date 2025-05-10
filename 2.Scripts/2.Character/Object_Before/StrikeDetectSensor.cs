@@ -25,11 +25,15 @@ public class StrikeDetectSensor : MonoBehaviour
     public void TouchTheSensor(int _Damage, Transform _Target)
     {
         AIMonsterObj.Hitting(Type, _Damage, _Target);
-        Debug.Log(Type);
     }
 
     public void DisableTrigger()
     {
         GetComponent<Collider>().enabled = false;
+    }
+
+    public void EnableTrigger()
+    { 
+        GetComponent<Collider>().enabled = true;
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using DefineEnums;
 using UnityEngine;
 
 public class ItemManager : MonoBehaviour
@@ -40,5 +41,10 @@ public class ItemManager : MonoBehaviour
             Destroy(child.gameObject);
         foreach (Transform child in DroppedItemRoot)
             Destroy(child.gameObject);
+    }
+
+    public void DropItem(eMONSTERTYPE _MonsterType, Transform _MonsterTransform)
+    {
+        GameObject Obj = ItemFactory.CreateObj(Shared.SharedTableManager.ItemInfo.Get(201).Idx, "Coin");
     }
 }

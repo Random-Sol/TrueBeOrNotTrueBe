@@ -6,6 +6,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 public class AIPlayer : AIBase, IPunObservable
 {
@@ -16,8 +17,6 @@ public class AIPlayer : AIBase, IPunObservable
     [SerializeField] float JumpHeight = 3.0f;
     [SerializeField] public Transform WeaponHolder_r;
     [SerializeField] public Transform WeaponHolder_l;
-
-
     Rigidbody PlayerRD;
     float RotY = 60;
     float CurrentSpeed = 1f;
@@ -30,6 +29,7 @@ public class AIPlayer : AIBase, IPunObservable
     public bool IsJump { get; set; }
     public bool IsRun { get; set; }
     public bool IsSkill1 { get; set; }
+    public int PotionCount { get; set; }
 
     //참조정보
     UIMiniInfoBox UiMiniInfoBox;
@@ -38,11 +38,11 @@ public class AIPlayer : AIBase, IPunObservable
     WeaponEffectController WeaponEffectController;
     //
     JoystickBase Joystick;
-    Text NickName;
     UICameraRot UICameraRotObj;
+    public Text NickName { get; private set; }
     //
     float combatRange ; // 전투 시작 거리
-    float combatExitTime = 5f; // 전투 종료까지의 시간
+    float combatExitTime = 0.5f; // 전투 종료까지의 시간
     bool IsInCombat = false;
     float lastCombatTime;
     // 
@@ -51,17 +51,20 @@ public class AIPlayer : AIBase, IPunObservable
     int MaxBulletCount = 12;
     float PassReloadTime;
     int NowBulletCount;
+    int GrenadeCount;
+    public Stack<GameObject> Grenades { get; set; }
+    UIMainStatusWindow PlayerMiniState;
 
 
-
-
-    private void Start()
+	private void Start()
     {
         //Init();
 
         Joystick = Shared.SharedUIManager.Joystick;
         PlayerPhotonView = gameObject.GetComponent<PhotonView>();
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
+		//
+		Grenades = new Stack<GameObject>();
     }
 
     void Update()
@@ -73,6 +76,7 @@ public class AIPlayer : AIBase, IPunObservable
 
         if (PlayerObj.IsDead || Shared.IngameManager.CurrentState != eINGAMESTATE.eINGAMESTATE_PLAY)
         {
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
             return;
         }
 
@@ -85,6 +89,25 @@ public class AIPlayer : AIBase, IPunObservable
         transform.Rotate(0, RotY * CameraY * Time.deltaTime, 0);
         CheckCombatStatus();
         UpdateAI();
+
+        if (!PlayerObj.IsManualCameraControl)
+        {
+            UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 3 * Time.deltaTime);
+        }
+        else if (PlayerObj.IsManualCameraControl)
+        {
+            if (PlayerObj != null && PlayerObj.ActionCamaraObject != null)
+            {
+                Transform playerTransform = PlayerObj.transform;
+                Transform cameraTransform = PlayerObj.ActionCamaraObject.transform;
+
+                UICameraRotObj.TargetRotation = Quaternion.Euler(new Vector3(cameraTransform.rotation.eulerAngles.x, playerTransform.rotation.eulerAngles.y, 0));
+                Quaternion currentRotation = UICameraRotObj.CamPivot.rotation;
+                UICameraRotObj.XAngle = currentRotation.eulerAngles.x;
+                UICameraRotObj.YAngle = currentRotation.eulerAngles.y;
+                UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 80f * Time.deltaTime);
+            }
+        }
     }
 
     void FixedUpdate() // 이동은 FIxed가 더 좋다고함 회전은 업데이트
@@ -101,21 +124,7 @@ public class AIPlayer : AIBase, IPunObservable
             return;
         }
 
-        if (!PlayerObj.IsManualCameraControl) {
-            UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 3 * Time.deltaTime);
-        }
-        else if (PlayerObj.IsManualCameraControl) {
-            if (PlayerObj != null && PlayerObj.ActionCamaraObject != null) {
-                Transform playerTransform = PlayerObj.transform;
-                Transform cameraTransform = PlayerObj.ActionCamaraObject.transform;
-
-                UICameraRotObj.TargetRotation = Quaternion.Euler(new Vector3(cameraTransform.rotation.eulerAngles.x, playerTransform.rotation.eulerAngles.y, 0));
-                Quaternion currentRotation = UICameraRotObj.CamPivot.rotation;
-                UICameraRotObj.XAngle = currentRotation.eulerAngles.x;
-                UICameraRotObj.YAngle = currentRotation.eulerAngles.y;
-                UICameraRotObj.CamPivot.rotation = Quaternion.Slerp(UICameraRotObj.CamPivot.rotation, UICameraRotObj.TargetRotation, 60f * Time.deltaTime);
-            }
-        }
+        
         Move();
     }
 
@@ -136,10 +145,6 @@ public class AIPlayer : AIBase, IPunObservable
 
         if (Joystick.IsDragObj)
         {
-            
-            //Vector3 MovePosition = new Vector3( Joystick.InputVector.x , 0, Joystick.InputVector.y);
-            //new Vector3(-Joystick.InputVector.y * CurrentSpeed * Time.fixedDeltaTime, 0, Joystick.InputVector.x * CurrentSpeed * Time.fixedDeltaTime);
-            //MovePosition = transform.TransformDirection(MovePosition); // 로컬 좌표계의 이동 방향을 월드 좌표계로 변환
             transform.position += (movement * CurrentSpeed * Time.fixedDeltaTime); // 테스트
 
             Quaternion targetRotation = Quaternion.LookRotation(movement);
@@ -164,8 +169,6 @@ public class AIPlayer : AIBase, IPunObservable
         if (!IsJumping)
         {
             IsJumping = true;
-            Debug.Log(IsJumping);
-
             PlayerRD.velocity = new Vector3(PlayerRD.velocity.x, JumpHeight, PlayerRD.velocity.z);
             AniController.SetTrigger("IsJump");
         }
@@ -193,7 +196,9 @@ public class AIPlayer : AIBase, IPunObservable
         IsJump = false;
 
 
-        WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
+		PlayerMiniState = gameObject.GetComponentInChildren<UIMainStatusWindow>();
+        PlayerMiniState.InitData(NickName.text);
+		WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
         //
         WeaponManager.Initialize(WeaponHolder_r);
         WeaponManager.SetInitWeapon(); //기초무기세팅
@@ -209,6 +214,8 @@ public class AIPlayer : AIBase, IPunObservable
     {
         if (PlayerObj.IsDead)
         {
+            Debug.Log(NowAniType);
+            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
             return;
         }
         else if (IsReload)
@@ -239,12 +246,17 @@ public class AIPlayer : AIBase, IPunObservable
 
     protected override void Attack()
     {
+        if (IsReload)
+            return;
         EnterCombat();
     }
     protected override void Death()
     {
+        ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
         AniController.SetBool("IsDead", true);
         PlayerObj.IsDead = true;
+        
+        Debug.Log(PlayerObj.IsDead);
     }
 
 
@@ -256,26 +268,22 @@ public class AIPlayer : AIBase, IPunObservable
         }
         if ((Input.GetKeyDown(KeyCode.Space) || IsJump) && !IsJumping)
         {
-            Debug.Log(IsJump);
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_JUMP);
             Jump();
             IsJump = false;
         }
         if (/*Input.GetButtonDown("Fire1") ||*/ IsAttack)
         {
-            Debug.Log("IsAttack is true in ConversionCondition");
             WeaponManager.WeaponAttack();
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
             IsAttack = false;
         }
         if (IsSkill1 == true)
         {
-            Debug.Log(WeaponManager.NowWeaPonType);
             if (WeaponManager.NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN)
             {
                 WeaponManager.ThrowSkill(WeaponHolder_l.position);
             }
-            ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_SKILL1);
             IsSkill1 = false;
         }
 
@@ -285,18 +293,19 @@ public class AIPlayer : AIBase, IPunObservable
     {
         int finalDam = _Damage - PlayerObj.FinishedDefence;
         finalDam = (finalDam <= 0) ? 1 : finalDam;
-        PlayerObj.CharNowHP -= finalDam;
+        StartCoroutine(TakeDamage(finalDam));
         if (PlayerObj.CharNowHP <= 0)
         {
             PlayerObj.CharNowHP = 0;
             //GetComponent<CapsuleCollider>().enabled = false;
-            PlayerObj.IsDead = true;
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
+
+            Death();
+            
             Debug.Log("YOU DIE");
         }
-        UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
+        //UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
     }
-
 
     private void OnTriggerEnter(Collider _Other)
     {
@@ -333,6 +342,7 @@ public class AIPlayer : AIBase, IPunObservable
             transform.rotation = (Quaternion)stream.ReceiveNext();
         }
     }
+
     public GameObject FindNearestEnemy() // 가까운 적찾기
     {
         GameObject nearest = null;
@@ -348,12 +358,12 @@ public class AIPlayer : AIBase, IPunObservable
         foreach (Collider enemyCollider in enemyColliders)
         {
             float distance = Vector3.Distance(enemyCollider.transform.position, currentPosition);
-            if (distance < minDistance)
-            {
-                nearest = enemyCollider.gameObject;
-                minDistance = distance;
-            }
-        }
+			if (distance < minDistance && enemyCollider.gameObject.activeSelf)
+			{
+				nearest = enemyCollider.gameObject;
+				minDistance = distance;
+			}
+		}
 
         return nearest;
     }
@@ -365,33 +375,54 @@ public class AIPlayer : AIBase, IPunObservable
         if (nearestEnemy != null)
         {
             float distanceToEnemy = Vector3.Distance(transform.position, nearestEnemy.transform.position);
-
-            //if (!IsInCombat /*&& distanceToEnemy <= combatRange*/)
-            //{
-            //    EnterCombat();
-            //}
-            //else if (IsInCombat)
-            //{
-            //    lastCombatTime = Time.time;
-            //}
         }
 
         if (IsInCombat && Time.time - lastCombatTime > combatExitTime)
-        {
             ExitCombat();
-        }
+
     }
 
     public void EnterCombat()
     {
         IsInCombat = true;
         lastCombatTime = Time.time;
-        Debug.Log("전투 상태 진입");
     }
 
     public void ExitCombat()
     {
         IsInCombat = false;
         Debug.Log("전투 상태 종료");
+    }
+
+    public void PlaySkillAnimation(eANITYPECHAR _Type)
+    {
+        ChangeAniStateFromType(_Type);
+    }
+
+    private IEnumerator TakeDamage(int _FinalDam)
+    {
+        float delayPerTick = 0.1f; // 각 tick마다의 대기 시간
+        int remainingDamage = _FinalDam; // 남은 데미지를 추적
+
+        while (remainingDamage > 0)
+        {
+            int damagePerTick = Mathf.Min(_FinalDam / 10, remainingDamage); // 남은 데미지와 분할된 데미지 중 작은 값 선택
+            int actualDamage = Mathf.Max((damagePerTick - PlayerObj.FinishedDefence), 1); // 방어력 적용 후 최소 데미지 1 보장
+
+            PlayerObj.CharNowHP -= actualDamage;
+            remainingDamage -= actualDamage;
+
+            if (PlayerObj.CharNowHP <= 0)
+            {
+                PlayerObj.CharNowHP = 0;
+                UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
+                break;
+            }
+
+            // UI 업데이트
+            UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
+            PlayerMiniState.SetRate(PlayerObj.HpRate);
+			yield return new WaitForSeconds(delayPerTick); // 일정한 대기 시간
+        }
     }
 }

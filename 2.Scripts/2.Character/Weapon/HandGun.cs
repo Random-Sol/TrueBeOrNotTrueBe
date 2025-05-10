@@ -1,12 +1,15 @@
 using DefineEnums;
+using ExitGames.Client.Photon.StructWrapping;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static AIBase;
 
 public interface IThrowable
 {
-    void ThrowGrenade(Vector2 position);
+    void ThrowGrenade(Vector3 position);
 }
 public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ³ ÄðÅ¸ÀÓÀ» ¸¸µé¾î¼­ ³Ö¾î¾ß ÇÒµí
 {
@@ -19,17 +22,19 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
     private AIPlayer AIPlayerObj;
     private Player PlayerObj;
     private UIMiniInfoBox UIMiniInfoBox;
+    public Stack<GameObject> Grenades;
+    
 
     public HandGun()
     {
         PlayerObj = Shared.SharedIngameManager.PlayerObj;
         AIPlayerObj = Shared.SharedIngameManager.AIPlayerObj;
-        Debug.Log(AIPlayerObj);
         UIMiniInfoBox = Shared.SharedUIManager.Get<UIMiniInfoBox>(eINGAMEUINAME.eINGAMEUINAME_MINIINFOBOX);
         MaxBulletCount = 12;
         NowBulletCount = MaxBulletCount;
-        attackDistance = 15;
-    }
+        attackDistance = Shared.SharedTableManager.WeaponItemInfo.Get((int)(eWEAPONTYPE.eWEAPONTYPE_HANDGUN)).AttRange;
+
+	}
 
 
     public void WeaponAttack()
@@ -41,7 +46,6 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
             {
                 if (!CastFireTouch())
                 {
-                    Debug.Log("¹üÀ§ ³» ¾Æ¹«°Íµµ ¾ø´Ù!!");
                     Shared.SharedIngameManager.StopCoroutine(Showtext());
                     Shared.SharedIngameManager.StartCoroutine(Showtext());
                 }
@@ -72,22 +76,20 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
         Ray ray = new Ray(rayStart, directionToEnemy);
         RaycastHit rHit;
 
-
         int lMask = 1 << LayerMask.NameToLayer("Enemy");
         lMask |= 1 << LayerMask.NameToLayer("Map");
             
         Debug.DrawRay(PlayerObj.transform.position, directionToEnemy + Vector3.up * 1, Color.red, 2f);
         if (Physics.Raycast(ray, out rHit, attackDistance, lMask))
         {
-            Debug.Log(rHit.point);
             StrikeDetectSensor sensor = rHit.transform.GetComponentInChildren<StrikeDetectSensor>();
             if (sensor != null)
             {
-                Debug.Log(rHit.point);
                 StartEffect(rHit.point, eEFFECTTYPE.eEFFECTTYPE_ENEMYHIT);
                 sensor.TouchTheSensor(PlayerObj.FinishedDamage, PlayerObj.transform);
                 return true;
             }
+
             //switch (rHit.transform.tag)
             //{
             //    case "Terrain":
@@ -109,7 +111,6 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
             //        break;
             //}
         }
-        
         return false;
 
     }
@@ -125,7 +126,6 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
                 UIMiniInfoBox.SetAttackGauge(++NowBulletCount);
                 if (NowBulletCount >= MaxBulletCount)
                 {
-
                     AIPlayerObj.IsReload = false;
                 }
             }
@@ -153,22 +153,31 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
         yield return null;
     }
 
-    public void ThrowGrenade(Vector2 _TouchPosition)
+    public void ThrowGrenade(Vector3 _TouchPosition)
     {
-        Camera mainCamera = Camera.main; // ÅÍÄ¡ À§Ä¡¸¦ ¿ùµå ÁÂÇ¥·Î º¯È¯
-        Vector3 touchWorldPosition = mainCamera.ScreenToWorldPoint(new Vector3(_TouchPosition.x, _TouchPosition.y, mainCamera.transform.position.y ));
 
         GameObject grenade = Shared.SharedIngameManager.PlayerWeaponManager.WeaponFactoryObj.GetGrenade();  // ¼ö·ùÅº »ý¼º
+        Collider grenadeCollider = grenade.GetComponent<Collider>();
+        Collider playerCollider = Shared.SharedIngameManager.AIPlayerObj.GetComponent<Collider>();
+        Physics.IgnoreCollision(grenadeCollider, playerCollider, true); // IgnoreCollision»ç¿ëÀ¸·Î ´øÁú¶§ ÇÃ·¹ÀÌ¾î¿Í Ãæµ¹¹®Á¦ ÇØ°á
+
+        if (Grenades == null)
+            Grenades = Shared.SharedIngameManager.AIPlayerObj.Grenades;
+        Grenades.Push(grenade);
+        grenade.transform.SetParent(Shared.SharedIngameManager.DropRootObj.transform);
+        grenade.transform.position = Shared.SharedIngameManager.AIPlayerObj.WeaponHolder_l.transform.position;
         grenade.gameObject.SetActive(true);
 
-        Vector3 throwDirection = (touchWorldPosition - grenade.transform.position).normalized; // ´øÁö´Â ¹æÇâ °è»ê
+        Vector3 throwDirection = (_TouchPosition - grenade.transform.position).normalized; // ´øÁö´Â ¹æÇâ °è»ê
         throwDirection.y = 0.5f;  // Æ÷¹°¼± ±ËÀûÀ» À§ÇÑ ¼öÁ÷ ¼ººÐ Ãß°¡ // À§·Î ´øÁö´Â °¢µµ Á¶Àý
         throwDirection = throwDirection.normalized;
 
-        float distance = Vector3.Distance(grenade.transform.position, touchWorldPosition); // °Å¸®¿¡ µû¸¥ Èû °è»ê
-        float throwForce = Mathf.Clamp(distance * 2f, 10f, 20f); // °Å¸®¿¡ µû¶ó Èû Á¶Àý
+        float distance = Vector3.Distance(grenade.transform.position, _TouchPosition); // °Å¸®¿¡ µû¸¥ Èû °è»ê
+        float throwForce = Mathf.Clamp(distance, 8f, 15f); // °Å¸®¿¡ µû¶ó Èû Á¶Àý
  
         Rigidbody rb = grenade.GetComponent<Rigidbody>(); // ¼ö·ùÅº¿¡ Èû Àû¿ë
+        rb.isKinematic = false;
+        rb.useGravity = true;
         rb.AddForce(throwDirection * throwForce, ForceMode.Impulse);
     }
 }

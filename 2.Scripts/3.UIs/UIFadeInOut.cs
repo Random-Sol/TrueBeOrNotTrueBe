@@ -1,84 +1,66 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class UIFadeInOut : MonoBehaviour
 {
-    public bool IsFadeIn; // true=FadeIn, false=FadeOut
-    public GameObject panel; // 불투명도를 조절할 Panel 오브젝트
-    float FadedTime = 2f; // 총 소요 시간
-    float DetaTime;
+    [SerializeField] Text TargetText; // Text 또는 Image 등 Graphic 컴포넌트
+    [SerializeField] GameObject IntroPanel;
+    [SerializeField] GameObject LoginPanel;  
+    public bool IsFadeIn = true;
+    public float FadedTime = 2f;
+
+    private Coroutine fadeCoroutine;
 
     void Start()
     {
-        if (!panel)
-        {
-            Debug.LogError("Panel 오브젝트를 찾을 수 없습니다.");
-            return;
-        }
-
-    IsFadeIn = true;
-        
+        fadeCoroutine = StartCoroutine(FadeLoop());
     }
 
-    private void Update()
+    public void OnIntroPanelClicked()
     {
-        DetaTime += Time.deltaTime;
-        if (DetaTime > FadedTime)
+        CanvasGroup cg = IntroPanel.GetComponent<CanvasGroup>();
+        if (cg != null)
+        {
+            cg.alpha = 0.3f; // 0에 가까울수록 더 투명 (0=완전투명, 1=불투명)
+            cg.interactable = false; // 클릭 등 UI 상호작용 막기
+            cg.blocksRaycasts = false; // 클릭이 뒤로 통과되게
+        }
+        LoginPanel.SetActive(true);
+    }
+
+    IEnumerator FadeLoop()
+    {
+        while (true)
         {
             if (IsFadeIn)
             {
-                StopCoroutine(CoFadeOut());
-                StartCoroutine(CoFadeIn());
-                
-                DetaTime = 0;
+                yield return StartCoroutine(CoFade(1f, 0f)); // FadeIn: 보였다가 사라짐
+                IsFadeIn = false;
             }
             else
             {
-                StopCoroutine(CoFadeIn());
-                StartCoroutine(CoFadeOut());
-                
-                DetaTime = 0;
+                yield return StartCoroutine(CoFade(0f, 1f)); // FadeOut: 사라졌다가 보임
+                IsFadeIn = true;
             }
         }
     }
 
-
-    IEnumerator CoFadeIn()
+    IEnumerator CoFade(float from, float to)
     {
-        float elapsedTime = 0f; // 누적 경과 시간
+        float elapsed = 0f;
+        Color color = TargetText.color;
 
-        while (elapsedTime <= FadedTime)
+        while (elapsed < FadedTime)
         {
-            panel.GetComponent<CanvasRenderer>().SetAlpha(Mathf.Lerp(1f, 0f, elapsedTime / FadedTime));
-
-            elapsedTime += Time.deltaTime;
-            Debug.Log("Fade In 중...");
+            float alpha = Mathf.Lerp(from, to, elapsed / FadedTime);
+            TargetText.color = new Color(color.r, color.g, color.b, alpha);
+            elapsed += Time.deltaTime;
             yield return null;
         }
-        Debug.Log("Fade In 끝");
-        IsFadeIn = false;
-        yield break;
+        TargetText.color = new Color(color.r, color.g, color.b, to);
     }
-
-    IEnumerator CoFadeOut()
-    {
-        float elapsedTime = 0f; // 누적 경과 시간
-
-
-        while (elapsedTime <= FadedTime)
-        {
-            panel.GetComponent<CanvasRenderer>().SetAlpha(Mathf.Lerp(0f, 1f, elapsedTime / FadedTime));
-
-            elapsedTime += Time.deltaTime;
-            Debug.Log("Fade Out 중...");
-            yield return null;
-        }
-
-        Debug.Log("Fade Out 끝");
-        IsFadeIn = true;
-        yield break;
-    }
-
 
 }

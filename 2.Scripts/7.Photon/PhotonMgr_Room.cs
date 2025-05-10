@@ -5,6 +5,7 @@ using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
 using DefineEnums;
+using static UnityEditor.Experimental.GraphView.GraphView;
 
 public partial class PhotonMgr : MonoBehaviourPunCallbacks
 {
@@ -79,7 +80,7 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
     {
         foreach (RoomInfo room in roomList)
         {
-            //SharedObject.g_SceneMgr.InsertRoomInfo(
+            //SharedObject.g_SceneMgr.InsertRoomInfo( // 여기에 ui만들어서 방들을 보여주는걸 만들어야한다.
             //room.Name, room.MaxPlayers, (byte)room.PlayerCount);
 
             Debug.Log(" room = " + room.Name);
@@ -101,25 +102,26 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
         Debug.Log("OnJoinRandomFailed = " + message);
     }
 
-    //public void SendRoomEntry() //RPC
-    //{
-    //    string str = Shared.g_SceneMgr.m_LobbyRoomSelect.m_eOwner.ToString();
+    public void SendRoomEntry() //RPC
+    {
+		//string str = Shared.g_SceneMgr.m_LobbyRoomSelect.m_eOwner.ToString();
 
-    //    PV.RPC("LobbyRoomEntry", RpcTarget.All,
-    //        Shared.g_SceneMgr.m_LobbyRoomSelect.m_eOwner, str);
-    //}
+		//PV.RPC("LobbyRoomEntry", RpcTarget.All, Shared.g_SceneMgr.m_LobbyRoomSelect.m_eOwner, str);
 
-    //public void SendRoomReady()
-    //{
-    //    PV.RPC("LobbyRoomReady", RpcTarget.All,
-    //        Shared.g_SceneMgr.m_LobbyRoomSelect.m_eOwner);
-    //}
+		PV.RPC("LobbyRoomEntry", RpcTarget.All, true, Shared.SharedIngameManager.PlayerObj);
+    }
 
-    //public void SendStartInGame()//게임시작
-    //{
-    //    PV.RPC("StartInGame", RpcTarget.All);
-    //}
-   
+    public void SendRoomReady()
+    {
+		//PV.RPC("LobbyRoomReady", RpcTarget.All, Shared.g_SceneMgr.m_LobbyRoomSelect.m_eOwner);
+		PV.RPC("LobbyRoomEntry", RpcTarget.Others);
+	}
+
+    public void SendStartInGame()//게임시작
+    {
+        PV.RPC("StartInGame", RpcTarget.All);
+    }
+
     public override void OnJoinedRoom()//방을 정상적으로 만들면 호출되는곳
     {
         base.OnJoinedRoom();
@@ -141,8 +143,6 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
         Shared.SharedIngameManager.InitializeGame(1);
         Shared.SharedActionCamaraObj.Init();
     }
-    //public void LobbyRoomEntry()
-    //{
-    //}
+    
 }
 //충돌타입 aabb obb

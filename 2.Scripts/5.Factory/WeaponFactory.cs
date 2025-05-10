@@ -7,10 +7,11 @@ public class WeaponFactory : ObjFatory
 {
     public eWEAPONTYPE WeaPonType;
     public List<GameObject> WeaponList;
-    private List<GameObject> GrenadeList;
+    public List<GameObject> GrenadeList;
+    public List<GameObject> AvartarWeaponList;
 
-    Transform PlayerWeaponTransform;
-
+    private Transform PlayerWeaponTransform;
+    private Transform AvartarWeaponTransform;
     public void Initialize(Transform _PlayerWeaponTransform)
     {
         PlayerWeaponTransform = _PlayerWeaponTransform;
@@ -145,5 +146,16 @@ public class WeaponFactory : ObjFatory
             }
         }
         return null;
+    }
+
+    public void SetWeaponForAvartar(Transform _AavartarWeaponTransform)
+    {
+        if (AvartarWeaponList == null)
+        {
+            AvartarWeaponList = new List<GameObject>();
+        }
+        AvartarWeaponTransform = _AavartarWeaponTransform;
+        //GameObject obj = Object.Instantiate(_Obj, AvartarWeaponTransform)
+
     }
 }
