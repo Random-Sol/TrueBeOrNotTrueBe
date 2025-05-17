@@ -34,8 +34,8 @@ public class Player : CharacterBase
     PhotonView PlayerPhotonView;
 
     // 무기관련
-    float ReloadTime = 3f;
     int MaxBulletCount = 12;
+    float ReloadTime = 3f;
     float PassReloadTime;
     int NowBulletCount;
     bool IsReload;

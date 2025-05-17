@@ -9,6 +9,11 @@ public class ItemManager : MonoBehaviour
     public Transform InventoryRoot { get; private set; }
     public Transform DroppedItemRoot { get; private set; }
     public ItemObject ItemFactory { get; private set; }
+
+    private void Awake()
+    {
+        DontDestroyOnLoad(this);    
+    }
     public void Initialize()
     {
         // 루트 오브젝트들 생성

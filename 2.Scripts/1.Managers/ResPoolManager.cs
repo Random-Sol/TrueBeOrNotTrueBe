@@ -9,6 +9,7 @@ public class ResPoolManager : MonoBehaviour
     Dictionary<eRESPREFABTYPE, Dictionary<string, GameObject>> PrefabPool;
     Dictionary<eBGMCLIPNAME, AudioClip> BgmClips;
     Dictionary<eSFXCCLIPNAME, AudioClip> SfxClips;
+    List<string> TipTextList = new List<string>();
 
     void Awake()
     {
@@ -26,6 +27,7 @@ public class ResPoolManager : MonoBehaviour
     {
         PrefabPool = new Dictionary<eRESPREFABTYPE, Dictionary<string, GameObject>>();
         Shared.SharedTableManager.Init();
+        //SettingTipMessages();
 
         if (_Type == eSCENENAME.eSCENENAME_INGAMESCENE)
         {
@@ -241,5 +243,30 @@ public class ResPoolManager : MonoBehaviour
             return null;
         }
         return SfxClips[name];
+    }
+    void SettingTipMessages()
+    {
+        if (TipTextList.Count != 0)
+        {
+            TipTextList.Clear();
+        }
+
+        for (int i = 0; i < Shared.SharedTableManager.TIPMessageInfo.Dictionary.Count; i++)
+        {
+            TipTextList.Add(Shared.SharedTableManager.TIPMessageInfo.Get(i).Text);
+        }
+    }
+
+    public string GetTipMessages(int n)
+    {
+        SettingTipMessages();
+
+        return TipTextList[n];
+    }
+
+    public string GetRandomTipMessage()
+    {
+        int index = UnityEngine.Random.Range(0, TipTextList.Count - 1);
+        return "фа"/*TipTextList[index]*/; 
     }
 }

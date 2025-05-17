@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class LobbyUIManager : MonoBehaviour
 {
@@ -14,16 +13,34 @@ public class LobbyUIManager : MonoBehaviour
     public GameObject SettingPanel;
     public GameObject MessagePanel;
 
+	[SerializeField] Slider BGMVolume;
+	[SerializeField] Slider SFXVolume;
+
+    void Awake()
+    {
+        if (Shared.LobbyUIManager == null)
+            Shared.LobbyUIManager = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
     void Start()
     {
         if (SettingPanel != null)
             SettingPanel.SetActive(false);
     }
 
-    public void OnSinglePlayClicked()
+
+    public void OnMuteClicked()
     {
-        //UnityEngine.SceneManagement.SceneManager.LoadScene(""); 
+
     }
+
+	public void OnSinglePlayClicked()
+    {
+        Shared.SharedSceneManager.StartIngameScene(1);
+  //      UnityEngine.SceneManagement.SceneManager.LoadScene("IngameScene");
+		//UnityEngine.SceneManagement.SceneManager.LoadScene("Map1", LoadSceneMode.Additive);
+	}
 
     public void OnMultiPlayClicked()
     {
@@ -37,6 +54,14 @@ public class LobbyUIManager : MonoBehaviour
             SettingPanel.SetActive(true);
     }
      
+    public void OnHomeButtonClicked()
+    {
+        if (SettingPanel != null)
+            SettingPanel.SetActive(false);
+    }
+
+
+
     public void OnExitClicked()
     {
         // 게임 종료 (에디터에서는 멈추기)

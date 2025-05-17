@@ -1,16 +1,9 @@
 using DefineEnums;
-using ExitGames.Client.Photon.StructWrapping;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
-using static AIBase;
 
-public interface IThrowable
-{
-    void ThrowGrenade(Vector3 position);
-}
+
 public class HandGun : IWeapon, IThrowable  // 위치 weapon_r  // 공격 쿨타임 스킬 쿨타임을 만들어서 넣어야 할듯
 {
 
@@ -67,6 +60,9 @@ public class HandGun : IWeapon, IThrowable  // 위치 weapon_r  // 공격 쿨타임 스�
 
     public bool CastFireTouch()
     {
+        if (!AIPlayerObj.IsReload)
+            return false;
+
         GameObject nearestEnemyObj = Shared.SharedIngameManager.AIPlayerObj.FindNearestEnemy();
         if (nearestEnemyObj == null) 
             return false;

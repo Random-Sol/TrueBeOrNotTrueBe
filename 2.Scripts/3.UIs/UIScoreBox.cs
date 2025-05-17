@@ -9,7 +9,9 @@ public class UIScoreBox : MonoBehaviour
     [SerializeField] Image MonsterImage;
     [SerializeField] Text MonsterCount;
     [SerializeField] Text Score;
+    
 
+    public int Total;
     public void Open(int _MonsterIdx)
     {
         gameObject.SetActive(true);
@@ -20,6 +22,8 @@ public class UIScoreBox : MonoBehaviour
 
         int monsterCount = Shared.SharedIngameManager.KilCountByMonster[(eMONSTERTYPE)_MonsterIdx];
 		MonsterCount.text = monsterCount.ToString();
+        if (monsterCount == 0)
+            Close();
         int monsterScore = 0;
         switch((eMONSTERTYPE)_MonsterIdx)
         {
@@ -31,7 +35,10 @@ public class UIScoreBox : MonoBehaviour
 				break;
 		}
         Score.text = (monsterCount * monsterScore).ToString();
-    }
+		Total += monsterCount * monsterScore;
+
+        
+	}
 
     public void Close()
     {

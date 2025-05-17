@@ -30,7 +30,7 @@ public class UICharInfoWindow : MonoBehaviour
         EXPRate.value = PlayerObj.XpRate;
         LevelText.text = PlayerObj.GetLevle();
         LevelPercentText.text = string.Format( PlayerObj.GetNowExp() + " / " + PlayerObj.GetTotalExp() + " (  {0:F2} %)", PlayerObj.XpRate * 100  );
-        ATTValue.text = PlayerObj.GetATTValue();
+        ATTValue.text = string.Format(PlayerObj.GetATTValue(), "+" , Shared.SharedIngameManager.AIPlayerObj.WeaponDamage);
         DEFValue.text = PlayerObj.GetDEFValue();
         RangeValue.text = PlayerObj.GetRangeValue();
         HPValue.text = PlayerObj.GetHPValue();

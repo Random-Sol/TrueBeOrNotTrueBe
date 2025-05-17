@@ -5,10 +5,9 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 
-
 public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티에서 사용한다. // 유한상태기계FSM 상태패턴
 {
-    public enum eANITYPECHAR
+    public enum eANITYPECHAR // 외부에서 사용
     {
         eANITYPECHAR_IDLE,
         eANITYPECHAR_WALK,
@@ -37,7 +36,7 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
 
 
 
-    public virtual void UpdateAI()
+    protected virtual void UpdateAI()
     {
         switch (NowAniType)
         {
@@ -83,11 +82,6 @@ public abstract class AIBase : MonoBehaviour // MonoBehaviour를 쓸땐 이걸 유니티
     protected virtual void Reload() { }
     protected virtual void SKILL1() { }
     protected virtual void Death() { }
-
-    // 무브를 뺼려면 어떻게 해야하지???
-
-    // Hiiting 중복 메소드가 있는데 상속하고싶은데 매개변수가 달라서 abstract 오버라이드는 안되고 오버로딩으로 여기서 정의를 해야하나? 아니면 상속이 불가하나?
-
 }
 // 일단 AI는 이동과, 전투 까지 관여 스킬같은건 전략패턴으로 플레이어에서 
 

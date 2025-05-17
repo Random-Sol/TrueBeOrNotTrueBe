@@ -5,21 +5,28 @@ using UnityEngine;
 
 public class SoundManager : MonoBehaviour
 {
-    AudioSource BgmPlayer;   
-    AudioSource SfxPlayer;
+    [Header("BGM")]
+    [SerializeField] AudioSource BgmPlayer;
+	[Header("SFX")]
+	[SerializeField] AudioSource SfxPlayer;
 
-    
+	private bool IsBGMMute;
+	private bool IsSFXMute;
 
-    void Awake()
+	void Awake()
     {
-        Shared.SoundManager = this;
+        if (Shared.SoundManager == null)
+            Shared.SoundManager = this;
         DontDestroyOnLoad(gameObject);
+
     }
 
     void Start()
     {
         initManager();
-    }
+		IsBGMMute = false;
+		IsSFXMute = false;
+	}
 
     public void initManager()
     {
@@ -53,4 +60,6 @@ public class SoundManager : MonoBehaviour
             SfxPlayer.PlayOneShot(clip);
         }
     }
+
+    //public
 }

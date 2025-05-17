@@ -49,10 +49,10 @@ public partial class MainCamera : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKey(KeyCode.E))
-        {
-            Shake(1);
-        }
+        //if (Input.GetKey(KeyCode.E))
+        //{
+        //    Shake(1);
+        //}
     }
 
     protected void InitShake()

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using DefineEnums;
 using Unity.VisualScripting;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using static AIBase;
 
@@ -112,6 +111,9 @@ public class WeaponManager
 
     public void WeaponAttack()
     {
+        if (Shared.SharedIngameManager.AIPlayerObj.IsReload)
+            return;
+ 
         Weapon.WeaponAttack();
         if (NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN)
         {

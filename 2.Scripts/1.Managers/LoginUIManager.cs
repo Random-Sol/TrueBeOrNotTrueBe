@@ -60,7 +60,7 @@ public class LoginUIManager : MonoBehaviour
         Debug.Log(IsLoginSuccess);
         if (IsLoginSuccess)
         {
-            //SceneManager.LoadScene("MainScene"); // 빌드 세팅에 등록된 씬 이름
+            UnityEngine.SceneManagement.SceneManager.LoadScene("LobbyScene"); // 빌드 세팅에 등록된 씬 이름
         }
         else
         {

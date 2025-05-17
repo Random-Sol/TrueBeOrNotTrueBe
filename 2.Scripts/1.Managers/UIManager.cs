@@ -4,6 +4,7 @@ using UnityEngine;
 using DefineEnums;
 using UnityEngine.UI;
 using Unity.VisualScripting;
+using UnityEditor.Experimental.GraphView;
 
 public class UIManager : MonoBehaviour
 {
@@ -58,8 +59,14 @@ public class UIManager : MonoBehaviour
         {
             UiCamera = go.GetComponent<Camera>();
         }
+
+        
+    }
+
+    public void SetInitInGameUI()
+    {
         GameObject prefab = Shared.ResPoolManager.GetUIPreFab(eINGAMEUINAME.eINGAMEUINAME_UIINGAMEMAIN.ToString().Replace("eINGAMEUINAME_", ""));
-        go = Instantiate(prefab, Root);
+        GameObject go = Instantiate(prefab, Root);
         MainFrame = go.GetComponent<Canvas>();
         MainFrame.worldCamera = UiCamera; // 이래야지 카메라가 저쪾으로 날라가게 되어있다.
 
@@ -86,10 +93,16 @@ public class UIManager : MonoBehaviour
             {
                 go = Instantiate(prefab, Root);
             }
+            else if(MainFrame.transform == null)
+            {
+                go = Instantiate(prefab);
+            }
             else
             {
-                go = Instantiate(prefab, MainFrame.transform);
+                go = Instantiate(prefab, MainFrame.transform);  
             }
+            
+
             go.SetActive(false);
             T ui = go.GetComponent<T>();
             UiList.Add(_Type, ui);

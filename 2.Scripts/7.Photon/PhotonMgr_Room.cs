@@ -5,7 +5,6 @@ using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
 using DefineEnums;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 public partial class PhotonMgr : MonoBehaviourPunCallbacks
 {
@@ -130,19 +129,19 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
         
         Debug.Log(" OnJoinedRoom" );
         Shared.ResPoolManager.LoadResource(eSCENENAME.eSCENENAME_INGAMESCENE);
-        Shared.UIManager.InitScene(); 
-        Initset();
+        //Shared.UIManager.InitScene(); 
+        InitSet();
 
 
         IsStart = true;
     }
 
 
-    void Initset()
+    public void InitSet()
     {
-        Shared.SharedIngameManager.InitializeGame(1);
-        Shared.SharedActionCamaraObj.Init();
+        //Shared.SharedIngameManager.InitializeGame(1);
+        //Shared.SharedActionCamaraObj.Init();
     }
-    
+
 }
 //충돌타입 aabb obb

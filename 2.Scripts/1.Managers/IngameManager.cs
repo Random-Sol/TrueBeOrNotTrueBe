@@ -2,10 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using DefineEnums;
-using System.Threading;
-using static UnityEngine.ParticleSystem;
 using Photon.Pun;
-using TMPro.Examples;
 
 
 public class IngameManager : MonoBehaviour
@@ -47,6 +44,8 @@ public class IngameManager : MonoBehaviour
     public GameObject ItemRootObj { get { return ItemManager.ItemRoot.gameObject; } }
     public GameObject InventoryRootObj { get { return ItemManager.InventoryRoot.gameObject; } }
     public GameObject DropRootObj { get { return ItemManager.DroppedItemRoot.gameObject; } }
+
+    public bool IsInit { get; set; }
 
     public EnemyFactoryManager[] EnemyFactoryManagerObj { get { return EnemyFactoryManagerList; } }
 	void Awake()
@@ -120,8 +119,15 @@ public class IngameManager : MonoBehaviour
     }
 
     // public
-    public void InitializeGame(int _StageNum)
+    public IEnumerator InitializeGame(int _StageNum) // 코루틴으로만들어서 로딩으로
     {
+        Shared.UIManager.InitScene();
+        Shared.SharedUIManager.SetInitInGameUI();
+        Shared.SharedActionCamaraObj.Init();
+
+
+        IsInit = false;
+
         NowGameState = eINGAMESTATE.eINGAMESTATE_INITIALIZE;
         NowStageNum = _StageNum;
         ItemManager.Initialize();
@@ -166,12 +172,15 @@ public class IngameManager : MonoBehaviour
 
         StartCoroutine(StartingGame());
         Shared.SharedMainCamera.ZoomEndStage(0.2f,0.5f,0.2f,0.2f,0.2f, gameObject.transform.position);
-		//
+        //
 
-	}
+        IsInit = true;  
+        yield return null;
+    }
 
     public void MapExamineCamera()
     {
+        
         NowGameState = eINGAMESTATE.eINGAMESTATE_MAPEXAMINECAMERA;
         //
         //UIMiniInfoBox box = Shared.UIManager.Get<UIMiniInfoBox>(InGameUIName.MiniInfoBox); // 2024.11.30
@@ -190,6 +199,8 @@ public class IngameManager : MonoBehaviour
     public void StartGame()
     {
         NowGameState = eINGAMESTATE.eINGAMESTATE_START;
+
+
 
         UiStateMsgBox.Open("Start!!");
         CheckTime = 0;

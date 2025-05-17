@@ -204,7 +204,6 @@ public class Inventory : MonoBehaviour // 인벤토리로
             int slotIndex = keyAndValue.Key;
             ItemInfoBase itemData = keyAndValue.Value;
             // 여기에 실제 저장 로직 구현
-            // 예: 파일로 저장, PlayerPrefs 사용, 서버 전송 등
         }
     }
 }

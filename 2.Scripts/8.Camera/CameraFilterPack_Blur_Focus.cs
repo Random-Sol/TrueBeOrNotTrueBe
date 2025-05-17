@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [ExecuteInEditMode]
-[AddComponentMenu ("Camera Filter Pack/Blur/Focus")]
+[AddComponentMenu ("Camera  Filter Pack/Blur/Focus")]
 public class CameraFilterPack_Blur_Focus : MonoBehaviour
 {
     #region Variables
@@ -24,13 +24,13 @@ public class CameraFilterPack_Blur_Focus : MonoBehaviour
     public static float ChangeSize;
     public static float ChangeEyes;
 
-    //
-    private float initialBlurTime = 2f; // 2초 동안 블러 효과가 감소
-    private float initialEyesValue = 0.12f; // 초기 블러 강도
-    private float targetEyesValue = 64f; // 최종 명확도
+    ////
+    //private float initialBlurTime = 2f; // 2초 동안 블러 효과가 감소
+    //private float initialEyesValue = 0.12f; // 초기 블러 강도
+    //private float targetEyesValue = 64f; // 최종 명확도
 
-    private float elapsedTime = 0f;
-    //
+    //private float elapsedTime = 0f;
+    ////
 
     Transform MyPlayer2DPos;
     #endregion
@@ -60,11 +60,11 @@ public class CameraFilterPack_Blur_Focus : MonoBehaviour
         ChangeEyes = Eyes;
         SCShader = Shader.Find("CameraFilterPack/Blur_Focus");
 
-        if (!SystemInfo.supportsImageEffects)
-        {
-            enabled = false;
-            return;
-        }
+        //if (!SystemInfo.supportsImageEffects)
+        //{
+        //    enabled = false;
+        //    return;
+        //}
     }
 
     private void OnRenderImage(RenderTexture source, RenderTexture destination)

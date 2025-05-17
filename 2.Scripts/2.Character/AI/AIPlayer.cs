@@ -47,13 +47,13 @@ public class AIPlayer : AIBase, IPunObservable
     float lastCombatTime;
     // 
     public bool IsReload { get; set; }
-    float ReloadTime = 1f;
+    float ReloadTime = 2f;
     int MaxBulletCount = 12;
     float PassReloadTime;
     int NowBulletCount;
     int GrenadeCount;
     public Stack<GameObject> Grenades { get; set; }
-    UIMainStatusWindow PlayerMiniState;
+    PlayerStatusWindow PlayerMiniState;
 
 
 	private void Start()
@@ -73,8 +73,13 @@ public class AIPlayer : AIBase, IPunObservable
         {
             return;
         }
+		if (Shared.SharedIngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_RESULT)
+		{
+			ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_IDLE);
+			return;
+		}
 
-        if (PlayerObj.IsDead || Shared.IngameManager.CurrentState != eINGAMESTATE.eINGAMESTATE_PLAY)
+		if (PlayerObj.IsDead || Shared.IngameManager.CurrentState != eINGAMESTATE.eINGAMESTATE_PLAY)
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
             return;
@@ -179,6 +184,10 @@ public class AIPlayer : AIBase, IPunObservable
         PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
         NickName = GameObject.Find("NickNameText").GetComponent<Text>(); // 수정필요
         NickName.text = PlayerPhotonView.Owner.NickName;
+        //
+        UICameraRotObj.InitCameraRot();
+
+        //
         UICameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
         WeaponEffectController = gameObject.GetComponentInChildren<WeaponEffectController>();
         WeaponEffectController.GetWeaponParticle(eWEAPONTYPE.eWEAPONTYPE_HANDGUN);
@@ -196,7 +205,7 @@ public class AIPlayer : AIBase, IPunObservable
         IsJump = false;
 
 
-		PlayerMiniState = gameObject.GetComponentInChildren<UIMainStatusWindow>();
+		PlayerMiniState = gameObject.GetComponentInChildren<PlayerStatusWindow>();
         PlayerMiniState.InitData(NickName.text);
 		WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
         //
@@ -210,7 +219,7 @@ public class AIPlayer : AIBase, IPunObservable
     }
 
 
-    public override void UpdateAI() // 나중에 무기타입을 넣어볼 예정 // 이동하면서 공격같은걸 할려면 어떻게해야하지?? 찾아보니 애니메이션 블랜드를 사용해야하나? 그리고 효과적인 애니메이터 설정
+    protected override void UpdateAI() // 나중에 무기타입을 넣어볼 예정 // 이동하면서 공격같은걸 할려면 어떻게해야하지?? 찾아보니 애니메이션 블랜드를 사용해야하나? 그리고 효과적인 애니메이터 설정
     {
         if (PlayerObj.IsDead)
         {

@@ -2,21 +2,35 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 public class UIResultBox : MonoBehaviour
 {
     [SerializeField] Text TitleText;
     [SerializeField] RectTransform Contents;
-
-
-    public void Open()
+	[SerializeField] Text TotalCount;
+    private int Total;
+	public void Open()
     {
         gameObject.SetActive(true);
-        UIScoreBox scoreBox = Shared.SharedUIManager.Get<UIScoreBox>(DefineEnums.eINGAMEUINAME.eINGAMEUINAME_SCOREBOX);
-        for (int i = 1; i <= Shared.SharedIngameManager.KilCountByMonster.Count; i++)
+        if (Shared.SharedIngameManager.PlayerObj.IsDead == true)
         {
-            scoreBox.Open(i);
+            TitleText.text = "YOU DIED";
+			return;
+        }
+        GameObject scoreBox = Shared.SharedUIManager.Get<UIScoreBox>(DefineEnums.eINGAMEUINAME.eINGAMEUINAME_SCOREBOX).gameObject;
+		
+        Debug.Log(Shared.SharedIngameManager.KilCountByMonster.Count);
+		for (int i = 1; i <= Shared.SharedIngameManager.KilCountByMonster.Count; i++)
+        {
+			GameObject BoxObj = Instantiate(scoreBox, Contents.transform);
+			UIScoreBox Box = BoxObj.GetComponent<UIScoreBox>();
+			Box.Open(i);
+
+
+			Total += Box.Total;
 		}
+        TotalCount.text = Total.ToString();
     }
 
     public void Close()
@@ -31,6 +45,6 @@ public class UIResultBox : MonoBehaviour
 
     public void OnClickBackHome()
     {
-
-    }
+		UnityEngine.SceneManagement.SceneManager.LoadScene("LobbyScene");
+	}
 }

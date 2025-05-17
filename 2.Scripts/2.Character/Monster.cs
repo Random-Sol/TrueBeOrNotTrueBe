@@ -1,8 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using DefineEnums;
-using UnityEngine.AI;
 
 public class Monster : CharacterBase
 {
@@ -19,7 +17,7 @@ public class Monster : CharacterBase
     //[SerializeField] float _speedScale = 1;
     [Header("구성 정보")]
     [SerializeField] Transform RootZone;
-    [SerializeField] UIMainStatusWindow UiMiniStatWnd;
+    [SerializeField] MonsterStatusWindow UiMiniStatWnd;
 
     // 참조
     AIMonster AIMonsterObj;
@@ -45,7 +43,7 @@ public class Monster : CharacterBase
     public override int FinishedDamage { get { return Atk; } }
     public override int FinishedDefence { get { return Def; } }
     public override int CharNowHP { get { return NowHP; } set { NowHP = value; } }
-    public UIMainStatusWindow MonUiMiniStatWnd { get { return UiMiniStatWnd; } }
+    public MonsterStatusWindow MonUiMiniStatWnd { get { return UiMiniStatWnd; } }
 
     //public bool MonsterIsDead {  }
 

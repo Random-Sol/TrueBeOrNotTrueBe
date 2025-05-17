@@ -6,6 +6,13 @@ public class LoginManager : MonoBehaviour
     private string UserInfoFilePath;
     private UserList UserList;
 
+    private void Awake()
+    {
+        if (Shared.LoginManager == null)
+            Shared.LoginManager = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
     void Start()
     {
         UserInfoFilePath = Path.Combine(Application.persistentDataPath, "PlayerInfo.json");

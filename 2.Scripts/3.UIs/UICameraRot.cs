@@ -1,7 +1,3 @@
-using ExitGames.Client.Photon;
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -21,7 +17,7 @@ public class UICameraRot : MonoBehaviour, IBeginDragHandler, IDragHandler
     public float XAngle;
     public float YAngle;
 
-    private void Start()
+    public void InitCameraRot()
     {
         CamPivot = Shared.SharedIngameManager.PlayerObj.ActionCamaraObject.transform;
     }

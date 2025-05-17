@@ -128,7 +128,7 @@ public class EnemyFactoryManager : MonoBehaviour
                 string monsterName;
 
                 // 10% 확률로 뮤탄트 소환, 90% 확률로 좀비 소환
-                if (Random.value < 0.1f && !SpawnEnemys.Exists(monster => monster.GetComponent<Monster>()?.MonsterType == eMONSTERTYPE.eMONSTERTYPE_MUTANT)) //Exists 이 메서드는 리스트 내에 주어진 조건을 만족하는 요소가 하나라도 있는지 확인
+                if (Random.value <= 0.1f && !SpawnEnemys.Exists(monster => monster.GetComponent<Monster>()?.MonsterType == eMONSTERTYPE.eMONSTERTYPE_MUTANT)) //Exists 이 메서드는 리스트 내에 주어진 조건을 만족하는 요소가 하나라도 있는지 확인
                 {
                     monsterIndex = (int)eMONSTERTYPE.eMONSTERTYPE_MUTANT;
                 }

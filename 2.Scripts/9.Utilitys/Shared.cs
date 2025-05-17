@@ -1,7 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
-using UnityEngine;
 
 public static class Shared
 {
@@ -20,6 +16,9 @@ public static class Shared
     public static ActionCamaraObj ActionCamaraObj;
     public static MainCamera MainCamera;
     public static MinimapCamera MinimapCamera;
+    public static LobbyUIManager LobbyUIManager;
+    public static LoginManager LoginManager;
+
     public static ActionCamaraObj SharedActionCamaraObj
     { get { return ActionCamaraObj; } }
 
@@ -61,4 +60,10 @@ public static class Shared
 
     public static MinimapCamera SharedMinimapCamera
     { get { return MinimapCamera; } }
+
+    public static LobbyUIManager SharedLobbyUIManager
+    { get { return LobbyUIManager; } }
+
+    public static LoginManager SharedLoginManager
+    { get { return LoginManager; } }
 }
