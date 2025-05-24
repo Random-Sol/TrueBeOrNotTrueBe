@@ -14,6 +14,7 @@ public class UILoaddingWindow : MonoBehaviour
     [SerializeField] Text TextTip;          // 중간중간 팁이 나옴.
     [SerializeField] Slider BarLoaading;   // 10초동안 바가 차오르고,
     [SerializeField] Animator DoorAniCtrl; // 10초 후 문이 열림.
+    [SerializeField] Text ProgressText;
 
     private float PassTime;
     private int NowDotCount;
@@ -67,9 +68,10 @@ public class UILoaddingWindow : MonoBehaviour
         BarLoaading.gameObject.SetActive(false);
 
         DoorAniCtrl.SetBool("IsOpen", false);
-        TextTip.text = Shared.SharedResPoolManager.GetRandomTipMessage();
+        //TextTip.text = Shared.SharedResPoolManager.GetRandomTipMessage();
         BarLoaading.value = 0;
         TextLoadding.text = LoaddingDialog;
+
 
         PassTime = 0;
         NowDotCount = 0;
@@ -89,5 +91,8 @@ public class UILoaddingWindow : MonoBehaviour
     public void SetBarRate(float rate)
     {
         BarLoaading.value = rate;
+		ProgressText.text = string.Format(rate + "%" );
     }
+
+
 }

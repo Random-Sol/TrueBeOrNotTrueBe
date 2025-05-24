@@ -18,8 +18,9 @@ public static class Shared
     public static MinimapCamera MinimapCamera;
     public static LobbyUIManager LobbyUIManager;
     public static LoginManager LoginManager;
+    public static SceneLoader SceneLoader;
 
-    public static ActionCamaraObj SharedActionCamaraObj
+	public static ActionCamaraObj SharedActionCamaraObj
     { get { return ActionCamaraObj; } }
 
     public static MainCamera SharedMainCamera
@@ -66,4 +67,6 @@ public static class Shared
 
     public static LoginManager SharedLoginManager
     { get { return LoginManager; } }
+	public static SceneLoader SharedSceneLoader
+	{ get { return SceneLoader; } }
 }

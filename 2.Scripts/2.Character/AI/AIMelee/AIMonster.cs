@@ -1,11 +1,12 @@
 using DefineEnums;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class AIMonster : AIMeleeCombat
 {
-   
+
     //테스트
     [SerializeField] eANITYPECHAR type;
     [SerializeField] NavMeshAgent agent;
@@ -13,7 +14,7 @@ public class AIMonster : AIMeleeCombat
     protected Rigidbody MonsterRigidbody;
     private float TimetoReceiveDamage = 0.3f;
     private float CheckTimetoReceiveDamage;
-    private UIFactory UIFactoryObj;
+    private UIPopupFactory UIPopupFactory;
 
 
     // 정보
@@ -26,7 +27,8 @@ public class AIMonster : AIMeleeCombat
 
     private float TimetoWalkTime;
 
-	public override void Init()
+
+    public override void Init()
     {
         base.Init();
         TargetPlayer = Shared.SharedIngameManager.PlayerObj.transform;
@@ -41,10 +43,10 @@ public class AIMonster : AIMeleeCombat
         MonsterObj.enabled = true;
 		IsDeadAct = false;
 
-        UIFactoryObj = Shared.SharedUIManager.UIFactoryObj;
 		int index = Shared.SharedTableManager.UIPrefab.Get(16).Index;
 		GameObject obj = Shared.SharedResPoolManager.GetUIPreFab(Shared.SharedTableManager.UIPrefab.Get(index).PrefabName);
-		UIFactoryObj.SetObject(obj, index, 5, MonsterObj.MonUiMiniStatWnd.transform);
+        UIPopupFactory = new UIPopupFactory(MonsterObj.MonUiMiniStatWnd.transform, MonsterObj);
+        UIPopupFactory.SetObject(obj, index, 5, MonsterObj.MonUiMiniStatWnd.transform);
 	}
 
     public override void Hitting(eHITPOSTYPE _Hitpos, int _Damage, Transform _Target)
@@ -63,16 +65,12 @@ public class AIMonster : AIMeleeCombat
         //MonsterObj.CharNowHP -= ((finalDam - MonsterObj.FinishedDefence) < 0) ? 1 : finalDam;
 
 
-		GameObject damagePopupObj = UIFactoryObj.GetObject(Shared.SharedTableManager.UIPrefab.Get(16).PrefabName, 16);
+		GameObject damagePopupObj = UIPopupFactory.GetObject(Shared.SharedTableManager.UIPrefab.Get(16).PrefabName, 16);
 		DamagePopUP damagePopup = damagePopupObj.GetComponent<DamagePopUP>();
-		if (!damagePopup.gameObject.activeSelf)
-			damagePopup.gameObject.SetActive(true);
-		Debug.Log(damagePopupObj.activeSelf);
-
-		
 
 		damagePopup.Setup(finalDam);
 
+        StartCoroutine(ReturnPopupAfterAnimation(damagePopupObj));
     }
 
 
@@ -268,83 +266,89 @@ public class AIMonster : AIMeleeCombat
         IsDeadAct = false;
     }
 
-	//private IEnumerator ReturnToPoolAfterDelay(float delay)
-	//{
-	//	yield return new WaitForSeconds(delay);
+    private IEnumerator ReturnPopupAfterAnimation(GameObject popup)
+    {
+        yield return new WaitForSeconds(1f);
+        UIPopupFactory.ReturnToPool(popup);
+    }
 
-	//	if (this.OriginFactory != null)
-	//	{
-	//		this.OriginFactory.ReturnToPool(gameObject);
-	//	}
-	//	else
-	//	{
-	//		gameObject.SetActive(false);
-	//	}
- //       ResetMonster();
-	//}
+    //private IEnumerator ReturnToPoolAfterDelay(float delay)
+    //{
+    //	yield return new WaitForSeconds(delay);
 
-	//private void ResetMonster()
- //   {
- //       // 몬스터 상태 초기화
- //       MonsterObj.CharNowHP = MonsterObj.FullHp;
- //       MonsterObj.IsDead = false;
- //       NavAgent.enabled = true;
- //       MonsterObj.enabled = true;
-	//	IsDeadAct = false;
+    //	if (this.OriginFactory != null)
+    //	{
+    //		this.OriginFactory.ReturnToPool(gameObject);
+    //	}
+    //	else
+    //	{
+    //		gameObject.SetActive(false);
+    //	}
+    //       ResetMonster();
+    //}
 
-	//	// 센서 재활성화
-	//	for (int n = 0; n < MonsterObj.SensorList.Count; n++)
- //       {
- //           MonsterObj.SensorList[n].EnableTrigger();
- //       }
- //       ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_IDLE);
- //   }
+    //private void ResetMonster()
+    //   {
+    //       // 몬스터 상태 초기화
+    //       MonsterObj.CharNowHP = MonsterObj.FullHp;
+    //       MonsterObj.IsDead = false;
+    //       NavAgent.enabled = true;
+    //       MonsterObj.enabled = true;
+    //	IsDeadAct = false;
 
- //   private IEnumerator TakeDamage(int _FinalDam)
- //   {
-	//	if (MonsterObj.IsDead)
-	//		yield break;
+    //	// 센서 재활성화
+    //	for (int n = 0; n < MonsterObj.SensorList.Count; n++)
+    //       {
+    //           MonsterObj.SensorList[n].EnableTrigger();
+    //       }
+    //       ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_IDLE);
+    //   }
 
-	//	float tickDam = 0;
- //       float damagePerTick = _FinalDam / 10f; // 데미지를 10번에 나눠서 처리
- //       float delayPerTick = 0.1f; // 각 tick마다의 대기 시간
+    //   private IEnumerator TakeDamage(int _FinalDam)
+    //   {
+    //	if (MonsterObj.IsDead)
+    //		yield break;
 
- //       while (tickDam < _FinalDam && !MonsterObj.IsDead)
- //       {
- //           int remainingDamage = _FinalDam - (int)tickDam;
- //           int actualDamage = Mathf.Min((int)damagePerTick, remainingDamage);
+    //	float tickDam = 0;
+    //       float damagePerTick = _FinalDam / 10f; // 데미지를 10번에 나눠서 처리
+    //       float delayPerTick = 0.1f; // 각 tick마다의 대기 시간
 
- //           int damageToApply = ((actualDamage - MonsterObj.FinishedDefence) < 0) ? 1 : actualDamage;
- //           MonsterObj.CharNowHP -= damageToApply;
+    //       while (tickDam < _FinalDam && !MonsterObj.IsDead)
+    //       {
+    //           int remainingDamage = _FinalDam - (int)tickDam;
+    //           int actualDamage = Mathf.Min((int)damagePerTick, remainingDamage);
 
-	//		if (MonsterObj.CharNowHP <= 0)
-	//		{
-	//			MonsterObj.CharNowHP = 0;
-	//			for (int n = 0; n < MonsterObj.SensorList.Count; n++)
-	//			{
-	//				MonsterObj.SensorList[n].DisableTrigger();
-	//			}
- //               foreach (DamageDetectZone zone in MonsterObj.ZoneList)
- //               {
-	//				zone.ZoneOnOff(true);
-	//			}
-	//			MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate);
-	//			ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
-	//			IsDeadAct = true;
-	//			StartCoroutine(ReturnToPoolAfterDelay(DefineEnums.DefineUtility._timeDisapperBody));
-	//			TargetPlayer.GetComponent<Player>().TakeXp(MonsterObj.GiveXp);
-	//			Shared.IngameManager.AddKill(MonsterObj.MonsterType);
- //               Shared.SharedIngameManager.ItemManager.DropItem(MonsterObj.MonsterType, this.transform);
- //               MonsterObj.IsDead = true;
-	//			break;
-	//		}
-				
- //           tickDam += actualDamage; // 실제로 적용된 데미지를 tickDam에 추가
- //           MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate); // UI 업데이트
+    //           int damageToApply = ((actualDamage - MonsterObj.FinishedDefence) < 0) ? 1 : actualDamage;
+    //           MonsterObj.CharNowHP -= damageToApply;
 
-	//		yield return new WaitForSeconds(delayPerTick); // 일정한 대기 시간
- //       }
- //   }
+    //		if (MonsterObj.CharNowHP <= 0)
+    //		{
+    //			MonsterObj.CharNowHP = 0;
+    //			for (int n = 0; n < MonsterObj.SensorList.Count; n++)
+    //			{
+    //				MonsterObj.SensorList[n].DisableTrigger();
+    //			}
+    //               foreach (DamageDetectZone zone in MonsterObj.ZoneList)
+    //               {
+    //				zone.ZoneOnOff(true);
+    //			}
+    //			MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate);
+    //			ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
+    //			IsDeadAct = true;
+    //			StartCoroutine(ReturnToPoolAfterDelay(DefineEnums.DefineUtility._timeDisapperBody));
+    //			TargetPlayer.GetComponent<Player>().TakeXp(MonsterObj.GiveXp);
+    //			Shared.IngameManager.AddKill(MonsterObj.MonsterType);
+    //               Shared.SharedIngameManager.ItemManager.DropItem(MonsterObj.MonsterType, this.transform);
+    //               MonsterObj.IsDead = true;
+    //			break;
+    //		}
+
+    //           tickDam += actualDamage; // 실제로 적용된 데미지를 tickDam에 추가
+    //           MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate); // UI 업데이트
+
+    //		yield return new WaitForSeconds(delayPerTick); // 일정한 대기 시간
+    //       }
+    //   }
 }
 // https://daekyoulibrary.tistory.com/entry/Unity-3D-%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98-%EB%A3%A8%ED%8A%B8-%EB%AA%A8%EC%85%98Root-Motion%EC%9D%B4-%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%BCTransform-%EA%B0%92%EC%9D%84-%EB%B3%80%EA%B2%BD-%EC%8B%9C%ED%82%A4%EB%A9%B0-%EB%B0%9C%EC%83%9D%ED%95%9C-%EB%B2%84%EA%B7%B8
 // 애니메이션 끝난 후 자동으로 이동하던거 이거보고 고침

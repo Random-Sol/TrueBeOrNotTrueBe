@@ -43,7 +43,6 @@ public class QuestManager
         if (targetQuest != null) // 해당 퀘스트가 존재하면 진행도 업데이트
         {
             int currentAmount = QuestProgress[targetQuest.Index];
-            Debug.Log(currentAmount);
             QuestProgress[targetQuest.Index] = Mathf.Min(currentAmount + _Amount, targetQuest.QuestObjectives);
 
             Shared.SharedUIManager.Get<UIQuestWindow>(DefineEnums.eINGAMEUINAME.eINGAMEUINAME_QUESTWINDOW).UpdateQuestList(targetQuest.Index, QuestProgress[targetQuest.Index]);

@@ -30,7 +30,6 @@ public class UICoolDown : MonoBehaviour
         HideImg.SetActive(true);
         HideCircle.SetActive(true);
         IsUseSkill = true;
-        Debug.Log(CoolTime);
         StartCoroutine(SkillTimeChk());
     }
 

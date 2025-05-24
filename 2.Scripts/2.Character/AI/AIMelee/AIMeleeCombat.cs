@@ -10,7 +10,6 @@ public abstract class AIMeleeCombat : AICombatBase
     public virtual void Hitting(eHITPOSTYPE hitPos, int damage, Transform target)
     {
         StartCoroutine(TakeDamage(damage));
-
         if (DistanceToPlayer <= AttackDistance)
         {
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
@@ -80,7 +79,7 @@ public abstract class AIMeleeCombat : AICombatBase
                 }
                 foreach (DamageDetectZone zone in MonsterObj.ZoneList)
                 {
-                    zone.ZoneOnOff(true);
+                    zone.ZoneOnOff(false);
                 }
                 MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate);
                 ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_DEATH);
@@ -92,10 +91,9 @@ public abstract class AIMeleeCombat : AICombatBase
                 MonsterObj.IsDead = true;
                 break;
             }
-
+ 
             tickDam += actualDamage; // 실제로 적용된 데미지를 tickDam에 추가
             MonsterObj.MonUiMiniStatWnd.SetRate(MonsterObj.HpRate); // UI 업데이트
-
             yield return new WaitForSeconds(delayPerTick); // 일정한 대기 시간
         }
     }

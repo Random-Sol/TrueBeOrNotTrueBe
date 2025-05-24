@@ -58,10 +58,10 @@ public class ActionCamaraObj : MonoBehaviour
         {
             return;
         }
-        if (PlayerPhotonView.IsMine == false)
-        {
-            return;
-        }
+   //     if (PlayerPhotonView.IsMine == false)
+   //     {
+			//return;
+   //     }
         if (Shared.IngameManager.CurrentState == eINGAMESTATE.eINGAMESTATE_MAPEXAMINECAMERA)
         {
             if (IsTakeTurn) // 한바퀴돌면 트루 천천히 내려간뒤 플레이어 보는방향으로 간다음 래디게임으로 넘어간다. 팁 

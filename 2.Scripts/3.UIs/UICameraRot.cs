@@ -22,6 +22,7 @@ public class UICameraRot : MonoBehaviour, IBeginDragHandler, IDragHandler
         CamPivot = Shared.SharedIngameManager.PlayerObj.ActionCamaraObject.transform;
     }
 
+
     public void OnBeginDrag(PointerEventData _EventData) // 인식할려면 rawimage나 image가 필요함
     {
         BeginPos = _EventData.position;

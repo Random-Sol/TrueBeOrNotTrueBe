@@ -4,10 +4,10 @@ using UnityEngine;
 
 public class UIFactory : ObjFatory
 {
-    public RectTransform FactoryParent { get; set; }
+    protected RectTransform FactoryParent { get; set; }
 
-    private Dictionary<string, List<GameObject>> ObjectPools = new Dictionary<string, List<GameObject>>();
-    private Dictionary<int, GameObject> PrefabReferences = new Dictionary<int, GameObject>(); // 프리팹 참조 저장용 딕셔너리
+    protected Dictionary<string, List<GameObject>> ObjectPools = new Dictionary<string, List<GameObject>>();
+    protected Dictionary<int, GameObject> PrefabReferences = new Dictionary<int, GameObject>(); // 프리팹 참조 저장용 딕셔너리
 
     public override GameObject CreateObj(int _CharIndex, string _Name, int _Count = 1)
     {
@@ -84,7 +84,7 @@ public class UIFactory : ObjFatory
     }
 
     // 오브젝트 풀로 반환
-    public void ReturnToPool(GameObject obj)
+    public virtual void ReturnToPool(GameObject obj)
     {
         if (obj != null)
         {

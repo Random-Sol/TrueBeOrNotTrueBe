@@ -1,10 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using DefineEnums;
-using UnityEngine.UI;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
 
 public class UIManager : MonoBehaviour
 {
@@ -59,9 +55,9 @@ public class UIManager : MonoBehaviour
         {
             UiCamera = go.GetComponent<Camera>();
         }
+        SetInitInGameUI();
 
-        
-    }
+	}
 
     public void SetInitInGameUI()
     {
@@ -92,10 +88,6 @@ public class UIManager : MonoBehaviour
             if (_Type > eINGAMEUINAME.eINGAMEUINAME_WINDOW)
             {
                 go = Instantiate(prefab, Root);
-            }
-            else if(MainFrame.transform == null)
-            {
-                go = Instantiate(prefab);
             }
             else
             {

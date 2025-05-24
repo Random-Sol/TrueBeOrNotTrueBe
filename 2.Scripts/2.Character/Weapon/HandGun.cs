@@ -60,7 +60,7 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
 
     public bool CastFireTouch()
     {
-        if (!AIPlayerObj.IsReload)
+        if (AIPlayerObj.IsReload)
             return false;
 
         GameObject nearestEnemyObj = Shared.SharedIngameManager.AIPlayerObj.FindNearestEnemy();
@@ -82,10 +82,10 @@ public class HandGun : IWeapon, IThrowable  // À§Ä¡ weapon_r  // °ø°Ý ÄðÅ¸ÀÓ ½ºÅ
             if (sensor != null)
             {
                 StartEffect(rHit.point, eEFFECTTYPE.eEFFECTTYPE_ENEMYHIT);
-                sensor.TouchTheSensor(PlayerObj.FinishedDamage, PlayerObj.transform);
+                sensor.TouchTheSensor(PlayerObj.FinishedDamage, PlayerObj.transform);   
                 return true;
             }
-
+            //Shared.MainCamera.Shake(0.5f);
             //switch (rHit.transform.tag)
             //{
             //    case "Terrain":

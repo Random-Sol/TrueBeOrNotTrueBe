@@ -12,16 +12,18 @@ public class DamagePopUP : MonoBehaviour // °í ·ºÆ®Æ®·»½ºÆûÀ¸·Î ½Ã¸®¾ó¶óÀÌÁî·Î Ã
     [SerializeField] public RectTransform ContentTransform { get; private set; }
 
 	private UIFactory UIFactoryObj;
+	private Canvas ParentCanvas;
 
 
-	private void Start()
+    private void Start()
     {
 		for (int i = 0; i < DigitImages.Length; i++)
         {
             DigitImages[i].gameObject.SetActive(false);
         }
         AnimatorObj = this.gameObject.GetComponent<Animator>();
-	}
+        ParentCanvas = GetComponentInParent<Canvas>();
+    }
 
 	public void Setup(int _DamageAmount)
 	{
@@ -43,6 +45,7 @@ public class DamagePopUP : MonoBehaviour // °í ·ºÆ®Æ®·»½ºÆûÀ¸·Î ½Ã¸®¾ó¶óÀÌÁî·Î Ã
 		}
 
 		_DamageAmount = Mathf.Clamp(_DamageAmount, 0, 999);
+		Debug.Log(_DamageAmount);
 
 		string hundreds = ((_DamageAmount / 100) % 10).ToString();
 		string tens = ((_DamageAmount / 10) % 10).ToString();
@@ -82,15 +85,27 @@ public class DamagePopUP : MonoBehaviour // °í ·ºÆ®Æ®·»½ºÆûÀ¸·Î ½Ã¸®¾ó¶óÀÌÁî·Î Ã
     public IEnumerator ShowDamage()
     {
 		yield return null;
-		this.AnimatorObj.SetBool("UP", true);
-		float second = 0;
+        float scale = ParentCanvas.transform.localScale.x;
+
+
+        AnimatorObj.Rebind();
+        AnimatorObj.Update(0f);
+        if (scale > 0.1f)
+            this.AnimatorObj.SetBool("UPForPlayer", true);
+        else
+            this.AnimatorObj.SetBool("UP", true);
+
+        float second = 0;
         while (second <= 0.5f)
         {
             second += Time.deltaTime;
             yield return null;
         }
-		this.AnimatorObj.SetBool("UP", false);
-		this.gameObject.SetActive(false);
+        if (scale > 0.1f)
+            this.AnimatorObj.SetBool("UPForPlayer", false);
+        else
+            this.AnimatorObj.SetBool("UP", false);
+        this.gameObject.SetActive(false);
 	}
 
 }

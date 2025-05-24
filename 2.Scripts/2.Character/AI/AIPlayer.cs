@@ -36,8 +36,9 @@ public class AIPlayer : AIBase, IPunObservable
     WeaponManager WeaponManager;
     PhotonView PlayerPhotonView;
     WeaponEffectController WeaponEffectController;
-    //
-    JoystickBase Joystick;
+	private UIPopupFactory UIPopupFactoryObj;
+	//
+	JoystickBase Joystick;
     UICameraRot UICameraRotObj;
     public Text NickName { get; private set; }
     //
@@ -47,14 +48,14 @@ public class AIPlayer : AIBase, IPunObservable
     float lastCombatTime;
     // 
     public bool IsReload { get; set; }
-    float ReloadTime = 2f;
+    float ReloadTime = 1.5f;
     int MaxBulletCount = 12;
     float PassReloadTime;
     int NowBulletCount;
     int GrenadeCount;
     public Stack<GameObject> Grenades { get; set; }
     PlayerStatusWindow PlayerMiniState;
-
+    DamagePopUP DamagePopup;
 
 	private void Start()
     {
@@ -185,10 +186,10 @@ public class AIPlayer : AIBase, IPunObservable
         NickName = GameObject.Find("NickNameText").GetComponent<Text>(); // 수정필요
         NickName.text = PlayerPhotonView.Owner.NickName;
         //
+        UICameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
         UICameraRotObj.InitCameraRot();
 
         //
-        UICameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
         WeaponEffectController = gameObject.GetComponentInChildren<WeaponEffectController>();
         WeaponEffectController.GetWeaponParticle(eWEAPONTYPE.eWEAPONTYPE_HANDGUN);
         //
@@ -199,15 +200,16 @@ public class AIPlayer : AIBase, IPunObservable
         NowBulletCount = MaxBulletCount;
         Shared.SharedUIManager.IsPaused = true;
         PlayerObj.IsDead = false;
+        IsReload = false;
         IsJumping = false;
         IsAttack = false;
         IsRun = false;
         IsJump = false;
 
-
 		PlayerMiniState = gameObject.GetComponentInChildren<PlayerStatusWindow>();
         PlayerMiniState.InitData(NickName.text);
-		WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
+        PlayerMiniState.WindowVisible(false);
+        WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
         //
         WeaponManager.Initialize(WeaponHolder_r);
         WeaponManager.SetInitWeapon(); //기초무기세팅
@@ -216,7 +218,11 @@ public class AIPlayer : AIBase, IPunObservable
         combatRange = (WeaponManager.NowWeaPonType == eWEAPONTYPE.eWEAPONTYPE_HANDGUN) ? 3 : 10;
         Shared.SharedIngameManager.PlayerObj.SetWeaponDamage();
         //
-    }
+        UIPopupFactoryObj = new UIPopupFactory(PlayerMiniState.transform, PlayerObj);
+		int index = Shared.SharedTableManager.UIPrefab.Get(16).Index;
+		GameObject obj = Shared.SharedResPoolManager.GetUIPreFab(Shared.SharedTableManager.UIPrefab.Get(index).PrefabName);
+        UIPopupFactoryObj.SetObject(obj, index, 5, PlayerMiniState.transform);
+	}
 
 
     protected override void UpdateAI() // 나중에 무기타입을 넣어볼 예정 // 이동하면서 공격같은걸 할려면 어떻게해야하지?? 찾아보니 애니메이션 블랜드를 사용해야하나? 그리고 효과적인 애니메이터 설정
@@ -302,7 +308,7 @@ public class AIPlayer : AIBase, IPunObservable
     {
         int finalDam = _Damage - PlayerObj.FinishedDefence;
         finalDam = (finalDam <= 0) ? 1 : finalDam;
-        StartCoroutine(TakeDamage(finalDam));
+        StartCoroutine(TakeDamage(finalDam));   
         if (PlayerObj.CharNowHP <= 0)
         {
             PlayerObj.CharNowHP = 0;
@@ -313,6 +319,14 @@ public class AIPlayer : AIBase, IPunObservable
             
             Debug.Log("YOU DIE");
         }
+        Debug.Log("확인");
+        GameObject damagePopupObj = UIPopupFactoryObj.GetObject(Shared.SharedTableManager.UIPrefab.Get(16).PrefabName, 16);
+        Debug.Log(damagePopupObj);
+        DamagePopUP damagePopup = damagePopupObj.GetComponent<DamagePopUP>();
+        Debug.Log(damagePopup);
+        damagePopup.Setup(finalDam);
+
+        StartCoroutine(ReturnPopupAfterAnimation(damagePopupObj));
         //UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
     }
 
@@ -321,7 +335,7 @@ public class AIPlayer : AIBase, IPunObservable
         if (_Other.CompareTag("DamageZone"))
         {
             //PlayerObj.ActionCamaraObject.StartHitShake(1);
-            Shared.SharedMainCamera.Shake(1);
+            //Shared.SharedMainCamera.Shake(1);
             DamageDetectZone enemy = _Other.GetComponent<DamageDetectZone>();
             GetDamage(enemy.MonsterFinishedDamage);
         }
@@ -425,13 +439,22 @@ public class AIPlayer : AIBase, IPunObservable
             {
                 PlayerObj.CharNowHP = 0;
                 UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
-                break;
+                PlayerMiniState.SetRate(PlayerObj.HpRate);
+
+				break;
             }
 
             // UI 업데이트
             UiMiniInfoBox.SetHpRate(PlayerObj.HpRate);
             PlayerMiniState.SetRate(PlayerObj.HpRate);
+			Debug.Log("여기다3");
 			yield return new WaitForSeconds(delayPerTick); // 일정한 대기 시간
         }
+    }
+
+    private IEnumerator ReturnPopupAfterAnimation(GameObject popup)
+    {
+        yield return new WaitForSeconds(1f);
+        UIPopupFactoryObj.ReturnToPool(popup);
     }
 }

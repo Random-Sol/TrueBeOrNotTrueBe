@@ -82,13 +82,13 @@ public partial class MainCamera : MonoBehaviour
             camera.y = OrgPos.y;
     }
 
-    public void Shake( int CameraID )
+    public void Shake( float time )
     {
         //if (false == IsFallowMe)
         //    return;
 
         ShakeInfo.StartDelay = 0f;
-        ShakeInfo.TotalTime = /*3f*/3f;
+        ShakeInfo.TotalTime = /*3f*/time;
         ShakeInfo.UseTotalTime = true;
 
         //ShakeInfo.Shake = new Vector3(0.2f, 0.2f, 0f);

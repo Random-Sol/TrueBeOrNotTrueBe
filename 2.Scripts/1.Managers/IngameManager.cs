@@ -56,7 +56,8 @@ public class IngameManager : MonoBehaviour
         GameObject itemManagerObj = new GameObject("ItemManager");
         itemManagerObj.transform.SetParent(transform);
         ItemManager = itemManagerObj.AddComponent<ItemManager>();
-        //
+		//
+		DontDestroyOnLoad(this);
     }
     
     void LateUpdate()
@@ -119,14 +120,13 @@ public class IngameManager : MonoBehaviour
     }
 
     // public
-    public IEnumerator InitializeGame(int _StageNum) // 코루틴으로만들어서 로딩으로
+    public void InitializeGame(int _StageNum) // 코루틴으로만들어서 로딩으로
     {
-        Shared.UIManager.InitScene();
-        Shared.SharedUIManager.SetInitInGameUI();
-        Shared.SharedActionCamaraObj.Init();
+        //Shared.UIManager.InitScene();
+        //Shared.SharedUIManager.SetInitInGameUI();
+        //Shared.SharedActionCamaraObj.Init();
 
-
-        IsInit = false;
+		IsInit = false;
 
         NowGameState = eINGAMESTATE.eINGAMESTATE_INITIALIZE;
         NowStageNum = _StageNum;
@@ -175,7 +175,7 @@ public class IngameManager : MonoBehaviour
         //
 
         IsInit = true;  
-        yield return null;
+        //yield return null;
     }
 
     public void MapExamineCamera()

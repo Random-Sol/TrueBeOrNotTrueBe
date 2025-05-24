@@ -129,8 +129,8 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
         
         Debug.Log(" OnJoinedRoom" );
         Shared.ResPoolManager.LoadResource(eSCENENAME.eSCENENAME_INGAMESCENE);
-        //Shared.UIManager.InitScene(); 
-        InitSet();
+        
+        //InitSet();
 
 
         IsStart = true;
@@ -139,8 +139,9 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
 
     public void InitSet()
     {
-        //Shared.SharedIngameManager.InitializeGame(1);
-        //Shared.SharedActionCamaraObj.Init();
+		Shared.UIManager.InitScene();
+		Shared.SharedIngameManager.InitializeGame(1);
+        Shared.SharedActionCamaraObj.Init();
     }
 
 }

@@ -111,9 +111,7 @@ public class EnemyFactoryManager : MonoBehaviour
 
 
 			if (activeCount >= LimitGenCount)
-			{
-				Debug.Log($"최대 동시 생성 수 도달: {activeCount}/{LimitGenCount}");
-                
+			{                
 				return;
 			}
 			Debug.Log($": {activeCount}/{LimitGenCount}");
@@ -152,7 +150,6 @@ public class EnemyFactoryManager : MonoBehaviour
 						SpawnEnemys.Add(monsterObj);
 
 					MaximumSpawnCount--;
-					Debug.Log($"몬스터 생성: {monsterIndex} (남은 생성 횟수: {MaximumSpawnCount})");
 				}
 			}
         }
