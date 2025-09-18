@@ -268,7 +268,7 @@ public class AIMonster : AIMeleeCombat
 
     private IEnumerator ReturnPopupAfterAnimation(GameObject popup)
     {
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(1.8f);
         UIPopupFactory.ReturnToPool(popup);
     }
 

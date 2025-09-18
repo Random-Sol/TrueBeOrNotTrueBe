@@ -57,6 +57,7 @@ public class UIPopupFactory : UIFactory
         if (PopupPool.Count > 0)
         {
             GameObject popup = PopupPool.Dequeue();
+            popup.SetActive(true);
             return popup;
         }
         else
