@@ -40,7 +40,7 @@ public class AIPlayer : AIBase, IPunObservable
 	//
 	JoystickBase Joystick;
     UICameraRot UICameraRotObj;
-    public Text NickName { get; private set; }
+    public Text NickName { get; set; }
     //
     float combatRange ; // 전투 시작 거리
     float combatExitTime = 0.5f; // 전투 종료까지의 시간
@@ -181,10 +181,17 @@ public class AIPlayer : AIBase, IPunObservable
     }
     public override void Init()
     {
-        //
-        PlayerPhotonView = Shared.SharedIngameManager.PlayerPhotonViewObj;
-        NickName = GameObject.Find("NickNameText").GetComponent<Text>(); // 수정필요
-        NickName.text = PlayerPhotonView.Owner.NickName;
+        // 포톤
+        PlayerPhotonView = GetComponent<PhotonView>();
+        string networkName = PlayerPhotonView.Owner.NickName;
+        if (PlayerObj != null)
+        {
+            PlayerObj.SetNickname(networkName);
+        }
+        if (PlayerPhotonView.IsMine)
+        {
+            Shared.SharedIngameManager.AIPlayerObj = this; // 내가 조종하는 놈만 등록
+        }
         //
         UICameraRotObj = GameObject.Find("CamRotator").GetComponent<UICameraRot>();
         UICameraRotObj.InitCameraRot();
@@ -207,8 +214,13 @@ public class AIPlayer : AIBase, IPunObservable
         IsJump = false;
 
 		PlayerMiniState = gameObject.GetComponentInChildren<PlayerStatusWindow>();
-        PlayerMiniState.InitData(NickName.text);
+        if (PlayerMiniState != null)
+        {
+            PlayerMiniState.InitData(networkName); // NickName.text 대신 networkName 전달
+            PlayerMiniState.WindowVisible(false);
+        }
         PlayerMiniState.WindowVisible(false);
+
         WeaponManager = Shared.SharedIngameManager.PlayerWeaponManager;
         //
         WeaponManager.Initialize(WeaponHolder_r);
@@ -238,7 +250,10 @@ public class AIPlayer : AIBase, IPunObservable
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_RELOAD);
             return;
         }
-        NickName.transform.rotation = Shared.IngameManager.PlayerObj.ActionCamaraObject.transform.rotation;
+        if (NickName != null)
+        {
+            NickName.transform.rotation = Shared.IngameManager.PlayerObj.ActionCamaraObject.transform.rotation;
+        }
         //NickName.transform.LookAt((Shared.IngameManager.PlayerObj.ActionCamaraObject.transform.position));
         base.UpdateAI();
         //
@@ -291,6 +306,7 @@ public class AIPlayer : AIBase, IPunObservable
         {
             WeaponManager.WeaponAttack();
             ChangeAniStateFromType(eANITYPECHAR.eANITYPECHAR_ATTACK);
+            AniController.Play("GunAttack", 0, 0f);
             IsAttack = false;
         }
         if (IsSkill1 == true)

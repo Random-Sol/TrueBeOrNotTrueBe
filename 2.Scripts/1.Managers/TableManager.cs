@@ -32,7 +32,7 @@ public class TableManager
         ConsumptionItemInfo.Init_CSV("ConsumptionItemInfo", 1, 0);
         ETCItemInfo.Init_CSV("ETCItemInfo", 1, 0);
         QuestInfo.Init_CSV("QuestInfo", 1, 0);
-        TIPMessageInfo.Init_CSV("QuestInfo", 1, 0);
+        TIPMessageInfo.Init_CSV("TIPMessageInfo", 1, 0);
 #else
         Character.Init_CSV("Character", 1, 0);
         LevelUp.Init_CSV("LevelUp", 1, 0);
@@ -45,7 +45,7 @@ public class TableManager
         ConsumptionItemInfo.Init_CSV("ConsumptionItemInfo", 1, 0);
         ETCItemInfo.Init_CSV("ETCItemInfo", 1, 0);
         QuestInfo.Init_CSV("QuestInfo", 1, 0);
-        TIPMessageInfo.Init_CSV("QuestInfo", 1, 0);
+        TIPMessageInfo.Init_CSV("TIPMessageInfo", 1, 0);
 #endif
     }
 

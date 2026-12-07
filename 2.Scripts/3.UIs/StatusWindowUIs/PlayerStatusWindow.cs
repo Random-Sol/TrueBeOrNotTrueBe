@@ -10,10 +10,9 @@ public class PlayerStatusWindow : UIStatusWindowBase
     public override void InitData(string name, float rate = 1)
     {
         base.InitData(name, rate);
+        PlayerNameText.text = name;
+        //PlayerNameText.text = Shared.SharedIngameManager.AIPlayerObj.NickName.text;
 
-        PlayerNameText.text = Shared.SharedIngameManager.AIPlayerObj.NickName.text;
-
-        
     }
 
     protected override void Update()

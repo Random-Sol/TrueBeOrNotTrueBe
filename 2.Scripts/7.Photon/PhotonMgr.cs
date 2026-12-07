@@ -45,14 +45,19 @@ public partial class PhotonMgr : MonoBehaviourPunCallbacks
     public override void OnJoinedLobby()
     {
         base.OnJoinedLobby();
+        string userId = "";
 
-        Debug.Log(" Photon OnJoinedLobby ");
-        //
-        PhotonNetwork.NickName = "랜덤_" + UnityEngine.Random.Range(1, 100);
+        if (Shared.LoginManager != null && !string.IsNullOrEmpty(Shared.LoginManager.GetLoggedInID()))
+        {
+            userId = Shared.LoginManager.GetLoggedInID();
+        }
+        else
+        {
+            userId = "Guest_" + UnityEngine.Random.Range(1, 100);
+        }
+
+        PhotonNetwork.NickName = userId;
         CreateLobbyRoom("테스트");
-        
-        //
-
     }
 
     public void OnLobby()//우리 로비에 진입시에 내가 호출하는 함수

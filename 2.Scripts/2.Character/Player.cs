@@ -16,6 +16,11 @@ public class Player : CharacterBase
         Def = _Def;
     }
 
+    public void SetNickname(string _name)
+    {
+        Name = _name; // 추후 칭호나 길드명 같은 게 생겨도 여기서 처리하면 
+    }
+
     int Level;
     int NowXp;
     int NextXp;

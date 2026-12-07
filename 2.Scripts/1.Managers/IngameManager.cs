@@ -38,7 +38,7 @@ public class IngameManager : MonoBehaviour
     GameObject TargetPoint;
 
     public Player PlayerObj { get { return Player; } }
-    public AIPlayer AIPlayerObj { get { return AIPlayer; } }
+    public AIPlayer AIPlayerObj { get { return AIPlayer; } set { AIPlayer = value; } }
     public PhotonView PlayerPhotonViewObj { get { return PlayerPhotonView; } }
     public eINGAMESTATE CurrentState { get { return NowGameState; } }
     public GameObject ItemRootObj { get { return ItemManager.ItemRoot.gameObject; } }
@@ -162,7 +162,18 @@ public class IngameManager : MonoBehaviour
         UIActionText = Shared.SharedUIManager.Get<UIActionText>(eINGAMEUINAME.eINGAMEUINAME_UIITEMINFOTEXT);
         InventoryManager = Shared.SharedUIManager.Get<Inventory>(eINGAMEUINAME.eINGAMEUINAME_UIINVENTORTY);
         //
-        Player.InitSetData("홍길동", 1, box);
+        string realName = "Guest";
+
+        if (Shared.LoginManager != null && !string.IsNullOrEmpty(Shared.LoginManager.GetLoggedInID()))
+        {
+            realName = Shared.LoginManager.GetLoggedInID();
+        }
+        else if (Photon.Pun.PhotonNetwork.InRoom) // 만약 이미 방에 들어와 있다면
+        {
+            realName = Photon.Pun.PhotonNetwork.NickName;
+        }
+
+        Player.InitSetData(realName, 1, box);
         if (AIPlayer != null) { AIPlayer.Init(); }
         //
 
